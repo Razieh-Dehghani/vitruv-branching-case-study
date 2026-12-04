@@ -1,0 +1,23 @@
+{
+ "case": "A3",
+ "export": "exports/anonymised/A3/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "safetySwitchPressedReturningEdge",
+  "safetySwitchPressedYesEdge",
+  "sendSafetySwitchPressedSignalToEcu",
+  "shutOffEngine"
+ ],
+ "chars": {
+  "C0": 23377,
+  "C1": 24011,
+  "C2": 24481
+ },
+ "approx_tokens": {
+  "C0": 5844,
+  "C1": 6002,
+  "C2": 6120
+ },
+ "changes_branch1": 3,
+ "changes_branch2": 4
+}

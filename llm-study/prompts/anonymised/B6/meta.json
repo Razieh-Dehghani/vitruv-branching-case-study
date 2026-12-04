@@ -1,0 +1,24 @@
+{
+ "case": "B6",
+ "export": "exports/anonymised/B6/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "PRESSURE_SENSOR_ASM",
+  "PRESSURE_SENSOR_ASM_reaction",
+  "brakeSystem2PressureSensor",
+  "pressureSensor",
+  "pressureSensor_reaction"
+ ],
+ "chars": {
+  "C0": 22969,
+  "C1": 23621,
+  "C2": 24115
+ },
+ "approx_tokens": {
+  "C0": 5742,
+  "C1": 5905,
+  "C2": 6028
+ },
+ "changes_branch1": 4,
+ "changes_branch2": 3
+}

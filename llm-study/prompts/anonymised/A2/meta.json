@@ -1,0 +1,21 @@
+{
+ "case": "A2",
+ "export": "exports/anonymised/A2/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "_W6GnAJJsEfGICs4ezpB-dw",
+  "_mzCOkJJsEfGICs4ezpB-dw"
+ ],
+ "chars": {
+  "C0": 23353,
+  "C1": 23794,
+  "C2": 24264
+ },
+ "approx_tokens": {
+  "C0": 5838,
+  "C1": 5948,
+  "C2": 6066
+ },
+ "changes_branch1": 1,
+ "changes_branch2": 1
+}

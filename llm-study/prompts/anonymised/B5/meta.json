@@ -1,0 +1,22 @@
+{
+ "case": "B5",
+ "export": "exports/anonymised/B5/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "P0035_ASM.diameter",
+  "P0035_MIR_ASM.diameter",
+  "_LFwdAJGtEfGICs4ezpB-dw"
+ ],
+ "chars": {
+  "C0": 22809,
+  "C1": 23377,
+  "C2": 23863
+ },
+ "approx_tokens": {
+  "C0": 5702,
+  "C1": 5844,
+  "C2": 5965
+ },
+ "changes_branch1": 3,
+ "changes_branch2": 3
+}

@@ -1,0 +1,30 @@
+{
+ "case": "A5",
+ "export": "exports/anonymised/A5/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "_DVpTcJJtEfGICs4ezpB-dw",
+  "_URUKYJJtEfGICs4ezpB-dw",
+  "brakeLightOn",
+  "brakeLightOnNoEdge",
+  "brakeLightOnToSafetySwitchPressedEdge",
+  "brakeLightOnYesEdge",
+  "sendBrakeLightOffSignalToEcu",
+  "sendBrakeLightOnSignalToEcu",
+  "turnOffBrakeLight",
+  "turnOffBrakeLightToFinalNodeEdge",
+  "turnOnBrakeLight"
+ ],
+ "chars": {
+  "C0": 23295,
+  "C1": 24406,
+  "C2": 24874
+ },
+ "approx_tokens": {
+  "C0": 5823,
+  "C1": 6101,
+  "C2": 6218
+ },
+ "changes_branch1": 9,
+ "changes_branch2": 8
+}

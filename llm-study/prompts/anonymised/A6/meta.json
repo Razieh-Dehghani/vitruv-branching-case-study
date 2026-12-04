@@ -1,0 +1,23 @@
+{
+ "case": "A6",
+ "export": "exports/anonymised/A6/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "safetySwitch",
+  "safetySwitch_reaction",
+  "sendEcuSignal",
+  "sendSafetySwitchPressedSignalToEcu"
+ ],
+ "chars": {
+  "C0": 23386,
+  "C1": 24098,
+  "C2": 24567
+ },
+ "approx_tokens": {
+  "C0": 5846,
+  "C1": 6024,
+  "C2": 6141
+ },
+ "changes_branch1": 4,
+ "changes_branch2": 2
+}

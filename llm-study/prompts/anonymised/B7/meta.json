@@ -1,0 +1,39 @@
+{
+ "case": "B7",
+ "export": "exports/anonymised/B7/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "P0003_ASM",
+  "P0003_MIR_ASM",
+  "P0038_ASM",
+  "P0038_MIR_ASM",
+  "P0197_ASM",
+  "P0197_MIR_ASM",
+  "P0246_ASM",
+  "P0246_MIR_ASM",
+  "_DvE1QpGrEfGICs4ezpB-dw",
+  "_DvEOMJGrEfGICs4ezpB-dw",
+  "_EhH9QZGrEfGICs4ezpB-dw",
+  "_EhHWMJGrEfGICs4ezpB-dw",
+  "_QkIcIJGrEfGICs4ezpB-dw",
+  "_QkJDMpGrEfGICs4ezpB-dw",
+  "__RlMsJGeEfGICs4ezpB-dw",
+  "_bKlmAJHCEfGICs4ezpB-dw",
+  "frontCaliper",
+  "frontCaliper_reaction",
+  "rearCaliper",
+  "rearCaliper2CaliperBlock"
+ ],
+ "chars": {
+  "C0": 23081,
+  "C1": 25456,
+  "C2": 25920
+ },
+ "approx_tokens": {
+  "C0": 5770,
+  "C1": 6364,
+  "C2": 6480
+ },
+ "changes_branch1": 24,
+ "changes_branch2": 16
+}

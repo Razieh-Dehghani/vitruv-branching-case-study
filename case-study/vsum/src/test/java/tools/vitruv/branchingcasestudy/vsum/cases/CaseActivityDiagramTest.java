@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import sysml.SysmlFactory;
 import tools.vitruv.framework.vsum.branch.MergeManager;
+import tools.vitruv.branchingcasestudy.vsum.util.base.MergeStateExporter;
 import tools.vitruv.framework.vsum.branch.data.ModelMergeResult;
 import tools.vitruv.framework.vsum.branch.merge.ConflictResolutionProvider;
 import tools.vitruv.branchingcasestudy.vsum.util.base.BranchAwareVSUMTestBase;
@@ -175,7 +176,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A1", "ee1-add-brakelight-action");
         ModelMergeResult mergeResult = mergeManager.merge("ee1-add-brakelight-action");
+        MergeStateExporter.export(tempDir, "A1", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -185,7 +188,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "A1", "ee1-add-brakelight-action");
         mergeResult = mergeManager.merge("ee1-add-brakelight-action");
+        MergeStateExporter.export(tempDir, "A1", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -273,7 +278,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(null)); // don't resolve conflicts since none are expected
 
         branchManager.switchBranch("main");
+        MergeStateExporter.beforeMerge(git, "A1", "ee2-add-safetySwitch-action");
         mergeResult = mergeManager.merge("ee2-add-safetySwitch-action");
+        MergeStateExporter.export(tempDir, "A1", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, mergeResult.getStatus());
     }
@@ -316,13 +323,17 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A2", "pm-rename-edge");
         ModelMergeResult mergeResult = mergeManager.merge("pm-rename-edge");
+        MergeStateExporter.export(tempDir, "A2", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
         // Merge the result into "main" for further use
         branchManager.switchBranch("main");
+        MergeStateExporter.beforeMerge(git, "A2", "se-reconnect-node");
         mergeResult = mergeManager.merge("se-reconnect-node");
+        MergeStateExporter.export(tempDir, "A2", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, mergeResult.getStatus());
     }
@@ -370,7 +381,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A3", "se-delete-node");
         ModelMergeResult mergeResult = mergeManager.merge("se-delete-node");
+        MergeStateExporter.export(tempDir, "A3", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -379,13 +392,17 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "A3", "se-delete-node");
         mergeResult = mergeManager.merge("se-delete-node");
+        MergeStateExporter.export(tempDir, "A3", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
         // Merge the result into "main" for further use
         branchManager.switchBranch("main");
+        MergeStateExporter.beforeMerge(git, "A3", "ee-replace-node");
         mergeResult = mergeManager.merge("ee-replace-node");
+        MergeStateExporter.export(tempDir, "A3", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, mergeResult.getStatus());
     }
@@ -471,7 +488,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A4", "se1-recuperation");
         ModelMergeResult mergeResult = mergeManager.merge("se1-recuperation");
+        MergeStateExporter.export(tempDir, "A4", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -499,7 +518,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
 
         // Merge the result into "main" for further use
         branchManager.switchBranch("main");
+        MergeStateExporter.beforeMerge(git, "A4", "se2-recuperation");
         mergeResult = mergeManager.merge("se2-recuperation");
+        MergeStateExporter.export(tempDir, "A4", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, mergeResult.getStatus());
     }
@@ -552,7 +573,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A5", "se-delete-brake-light");
         ModelMergeResult mergeResult = mergeManager.merge("se-delete-brake-light");
+        MergeStateExporter.export(tempDir, "A5", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -561,7 +584,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "A5", "se-delete-brake-light");
         mergeResult = mergeManager.merge("se-delete-brake-light");
+        MergeStateExporter.export(tempDir, "A5", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -586,7 +611,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
 
         // Merge the result into "main" for further use
         branchManager.switchBranch("main");
+        MergeStateExporter.beforeMerge(git, "A5", "ee-rename-brake-light");
         mergeResult = mergeManager.merge("ee-rename-brake-light");
+        MergeStateExporter.export(tempDir, "A5", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, mergeResult.getStatus());
     }
@@ -647,7 +674,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "A6", "ce-delete-safetySwitch-namespace");
         ModelMergeResult mergeResult = mergeManager.merge("ce-delete-safetySwitch-namespace");
+        MergeStateExporter.export(tempDir, "A6", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -656,7 +685,9 @@ public final class CaseActivityDiagramTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "A6", "ce-delete-safetySwitch-namespace");
         mergeResult = mergeManager.merge("ce-delete-safetySwitch-namespace");
+        MergeStateExporter.export(tempDir, "A6", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
     }

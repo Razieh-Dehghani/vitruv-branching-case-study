@@ -1,0 +1,28 @@
+{
+ "case": "B8",
+ "export": "exports/anonymised/B8/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "SOLID",
+  "SOLID003",
+  "SOLID004",
+  "SOLID007",
+  "_AebaUJGfEfGICs4ezpB-dw",
+  "_QkIcIJGrEfGICs4ezpB-dw",
+  "_QkJDMpGrEfGICs4ezpB-dw",
+  "cad:/0/@namespaces.56/@parameters.4",
+  "caliperBlockType"
+ ],
+ "chars": {
+  "C0": 22771,
+  "C1": 23536,
+  "C2": 24017
+ },
+ "approx_tokens": {
+  "C0": 5692,
+  "C1": 5884,
+  "C2": 6004
+ },
+ "changes_branch1": 7,
+ "changes_branch2": 3
+}

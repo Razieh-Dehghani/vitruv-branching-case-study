@@ -1,0 +1,40 @@
+{
+ "case": "B3",
+ "export": "exports/anonymised/B3/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "brakeSystem2PressureSensors",
+  "brakeSystem2Sensors",
+  "chassisCenterSensor",
+  "chassisCenterSensor_reaction",
+  "frontSensorA",
+  "frontSensorA_reaction",
+  "frontSensorB",
+  "frontSensorB_reaction",
+  "functionalSensor",
+  "functionalSensor_reaction",
+  "pressureSensors",
+  "pressureSensors2FunctionalSensor",
+  "pressureSensors2ValidationSensor",
+  "pressureSensors_reaction",
+  "sensors",
+  "sensors2ChassisCenterSensor",
+  "sensors2FrontSensorA",
+  "sensors2FrontSensorB",
+  "sensors_reaction",
+  "validationSensor",
+  "validationSensor_reaction"
+ ],
+ "chars": {
+  "C0": 23659,
+  "C1": 25437,
+  "C2": 26005
+ },
+ "approx_tokens": {
+  "C0": 5914,
+  "C1": 6359,
+  "C2": 6501
+ },
+ "changes_branch1": 16,
+ "changes_branch2": 12
+}

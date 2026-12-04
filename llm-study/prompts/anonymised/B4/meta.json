@@ -1,0 +1,20 @@
+{
+ "case": "B4",
+ "export": "exports/anonymised/B4/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "_7tn3YJGWEfGICs4ezpB-dw"
+ ],
+ "chars": {
+  "C0": 22761,
+  "C1": 23171,
+  "C2": 23638
+ },
+ "approx_tokens": {
+  "C0": 5690,
+  "C1": 5792,
+  "C2": 5909
+ },
+ "changes_branch1": 1,
+ "changes_branch2": 1
+}

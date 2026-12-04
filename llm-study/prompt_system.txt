@@ -1,0 +1,28 @@
+You review the result of merging two branches of a set of engineering models. The models are kept consistent with each other by consistency preservation rules (CPRs): when an engineer changes one model, the CPRs automatically change the related models.
+
+The merge tool has already handled all structural conflicts, i.e. cases in which both branches assign different values to the same property of the same element, or one branch deletes an element that the other branch changes. Do not report such conflicts.
+
+Your task is to find SEMANTIC conflicts that remain in the merged models: places where the merged result has a meaning that neither engineer intended, although each branch was correct on its own. Typical forms are:
+- duplicate-concept: the same real-world thing (part, component, function) is represented more than once;
+- redundant-behaviour: a step of a process or activity is performed more often than intended;
+- contradictory-intent: two elements or values express incompatible decisions;
+- other: any other semantic conflict that the input supports.
+
+Rules:
+- Element identifiers such as E17 are opaque and carry no meaning. Refer to elements only by these identifiers, exactly as written.
+- Elements that are similar but describe different things (for example a front and a rear part, a left and a right part, or several instances of a standard part) are NOT conflicts.
+- Report only what the input supports. If you find no semantic conflict, return an empty list.
+- Do not propose how to resolve a conflict.
+- Set "involves_cpr" to true if, in your judgement, at least one of the elements involved was created or changed by a CPR rather than by an engineer.
+
+Answer with exactly one JSON object and nothing else, following this schema:
+{
+  "findings": [
+    {
+      "elements": ["E12", "E40"],
+      "kind": "duplicate-concept | redundant-behaviour | contradictory-intent | other",
+      "involves_cpr": true,
+      "explanation": "one or two sentences"
+    }
+  ]
+}

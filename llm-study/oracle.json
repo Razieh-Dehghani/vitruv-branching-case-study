@@ -1,0 +1,33 @@
+{
+  "_comment": [
+    "Expected semantic findings per scenario, fixed before any model was run.",
+    "IDs are the element IDs used in the scenario tests (never shown to a model; the prompts use opaque aliases).",
+    "A finding is a set of 'copies': each copy is the set of elements that represents one occurrence of the duplicated concept or behaviour.",
+    "A reported finding DETECTS an expected one if it names at least one element of at least two different copies.",
+    "It LOCALISES it if it names at least one element of every copy.",
+    "A4: branch 2 adds one recuperation action per cycle on purpose; both form one copy. The conflict is the extra action of branch 1.",
+    "Scenarios with an empty list are negatives: every reported finding there is a false alarm.",
+    "Findings that name only elements that neither branch changed are counted separately as 'pre-existing' (the base models contain such issues, e.g. a duplicated CAD namespace) and not as false alarms.",
+    "The merged states also contain similar but legitimately different elements (e.g. front and rear brake parts); findings on them are counted as pre-existing (if untouched) or as false alarms."
+  ],
+  "A1": [], "A2": [], "A3": [],
+  "A4": [
+    {"id": "A4-recuperation", "kind": "redundant-behaviour",
+     "copies": [["recuperateEnergy"],
+                ["recuperateEnergyOnPressureIncrease", "recuperateEnergyOnPressureDecrease"]]}
+  ],
+  "A5": [], "A6": [],
+  "B1": [], "B2": [],
+  "B3": [
+    {"id": "B3-sensor-hierarchies", "kind": "duplicate-concept",
+     "copies": [["sensors", "frontSensorA", "frontSensorB", "chassisCenterSensor"],
+                ["pressureSensors", "functionalSensor", "validationSensor"]]}
+  ],
+  "B4": [], "B5": [],
+  "B6": [
+    {"id": "B6-pressure-sensor", "kind": "duplicate-concept", "involves_cpr": true,
+     "copies": [["pressureSensor", "pressureSensor_reaction"],
+                ["PRESSURE_SENSOR_ASM", "PRESSURE_SENSOR_ASM_reaction"]]}
+  ],
+  "B7": [], "B8": []
+}

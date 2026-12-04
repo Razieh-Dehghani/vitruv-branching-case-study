@@ -12,6 +12,7 @@ import org.junit.jupiter.api.io.TempDir;
 import cad.CadFactory;
 import sysml.SysmlFactory;
 import tools.vitruv.framework.vsum.branch.MergeManager;
+import tools.vitruv.branchingcasestudy.vsum.util.base.MergeStateExporter;
 import tools.vitruv.framework.vsum.branch.data.ModelMergeResult;
 import tools.vitruv.framework.vsum.branch.merge.ConflictResolutionProvider;
 import tools.vitruv.branchingcasestudy.vsum.util.base.BranchAwareVSUMTestBase;
@@ -96,7 +97,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B1", "se-change-diameter");
         ModelMergeResult mergeResult = mergeManager.merge("se-change-diameter");
+        MergeStateExporter.export(tempDir, "B1", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -147,7 +150,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B2", "se-rename");
         ModelMergeResult mergeResult = mergeManager.merge("se-rename");
+        MergeStateExporter.export(tempDir, "B2", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -156,7 +161,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "B2", "se-rename");
         mergeResult = mergeManager.merge("se-rename");
+        MergeStateExporter.export(tempDir, "B2", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
     }
@@ -291,7 +298,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B3", "pm-add-sensors");
         ModelMergeResult mergeResult = mergeManager.merge("pm-add-sensors");
+        MergeStateExporter.export(tempDir, "B3", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -385,7 +394,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B4", "pm-rename");
         ModelMergeResult mergeResult = mergeManager.merge("pm-rename");
+        MergeStateExporter.export(tempDir, "B4", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -394,7 +405,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "B4", "pm-rename");
         mergeResult = mergeManager.merge("pm-rename");
+        MergeStateExporter.export(tempDir, "B4", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -448,7 +461,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B5", "se-change-diameter");
         ModelMergeResult mergeResult = mergeManager.merge("se-change-diameter");
+        MergeStateExporter.export(tempDir, "B5", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -457,7 +472,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "B5", "se-change-diameter");
         mergeResult = mergeManager.merge("se-change-diameter");
+        MergeStateExporter.export(tempDir, "B5", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -519,7 +536,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B6", "se-add-pressure-sensor");
         ModelMergeResult mergeResult = mergeManager.merge("se-add-pressure-sensor");
+        MergeStateExporter.export(tempDir, "B6", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -640,7 +659,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B7", "se-replace-caliper-blocks");
         ModelMergeResult mergeResult = mergeManager.merge("se-replace-caliper-blocks");
+        MergeStateExporter.export(tempDir, "B7", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -649,7 +670,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "B7", "se-replace-caliper-blocks");
         mergeResult = mergeManager.merge("se-replace-caliper-blocks");
+        MergeStateExporter.export(tempDir, "B7", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 
@@ -712,7 +735,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.suppressTriggerFile();
         mergeManager.setPostMergeReload(() -> vsum.reload());
         mergeManager.setMergeEngine(createMergeEngine(null));
+        MergeStateExporter.beforeMerge(git, "B8", "se1-delete-block");
         ModelMergeResult mergeResult = mergeManager.merge("se1-delete-block");
+        MergeStateExporter.export(tempDir, "B8", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.CONFLICTING, mergeResult.getStatus());
 
@@ -721,7 +746,9 @@ public final class CaseGenerationChangesTest extends BranchAwareVSUMTestBase {
         mergeManager.setMergeEngine(createMergeEngine(conflictResolutionProvider));
         mergeManager.setConflictResolutionProvider(conflictResolutionProvider);
 
+        MergeStateExporter.beforeMerge(git, "B8", "se1-delete-block");
         mergeResult = mergeManager.merge("se1-delete-block");
+        MergeStateExporter.export(tempDir, "B8", mergeResult.getStatus().name());
 
         assertEquals(ModelMergeResult.MergeStatus.SUCCESS, mergeResult.getStatus());
 

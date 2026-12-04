@@ -1,0 +1,25 @@
+{
+ "case": "B1",
+ "export": "exports/anonymised/B1/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "P0035_ASM",
+  "P0035_MIR_ASM",
+  "P0196",
+  "P0196_MIR",
+  "_7nNMsJGeEfGICs4ezpB-dw",
+  "_LFwdAJGtEfGICs4ezpB-dw"
+ ],
+ "chars": {
+  "C0": 22759,
+  "C1": 23633,
+  "C2": 24101
+ },
+ "approx_tokens": {
+  "C0": 5689,
+  "C1": 5908,
+  "C2": 6025
+ },
+ "changes_branch1": 1,
+ "changes_branch2": 8
+}

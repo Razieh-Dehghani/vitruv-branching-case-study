@@ -1,0 +1,30 @@
+{
+ "case": "B2",
+ "export": "exports/anonymised/B2/merge2",
+ "status": "SUCCESS",
+ "touched": [
+  "P0035_ASM",
+  "P0035_MIR_ASM",
+  "P0196",
+  "P0196_MIR",
+  "_7nNMsJGeEfGICs4ezpB-dw",
+  "_DF7KkJGrEfGICs4ezpB-dw",
+  "_DF7xopGrEfGICs4ezpB-dw",
+  "_LFwdAJGtEfGICs4ezpB-dw",
+  "_Sfk1I5GrEfGICs4ezpB-dw",
+  "_Sfk1IJGrEfGICs4ezpB-dw",
+  "_hhvx0JHBEfGICs4ezpB-dw"
+ ],
+ "chars": {
+  "C0": 22765,
+  "C1": 23879,
+  "C2": 24346
+ },
+ "approx_tokens": {
+  "C0": 5691,
+  "C1": 5969,
+  "C2": 6086
+ },
+ "changes_branch1": 1,
+ "changes_branch2": 13
+}

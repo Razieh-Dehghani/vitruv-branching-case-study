@@ -1,0 +1,28 @@
+{
+ "case": "A4",
+ "export": "exports/anonymised/A4/merge1",
+ "status": "SUCCESS",
+ "touched": [
+  "_PfQJkJJtEfGICs4ezpB-dw",
+  "_W6GnAJJsEfGICs4ezpB-dw",
+  "_sL_FsJJrEfGICs4ezpB-dw",
+  "recuperateEnergy",
+  "recuperateEnergyOnPressureDecrease",
+  "recuperateEnergyOnPressureIncrease",
+  "recuperateEnergyToCenterNodeEdge",
+  "recuperateEnergyToPedalTravelIsZeroEdge",
+  "recuperateEnergyToPushBrakePadsTogetherEdge"
+ ],
+ "chars": {
+  "C0": 23719,
+  "C1": 24519,
+  "C2": 24989
+ },
+ "approx_tokens": {
+  "C0": 5929,
+  "C1": 6129,
+  "C2": 6247
+ },
+ "changes_branch1": 3,
+ "changes_branch2": 6
+}
