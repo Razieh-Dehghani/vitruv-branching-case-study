@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B6",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "af5f3d83c0020eebed75df7a2f6b2b206eaf7ea4cf0900028f85217a38c6cfe2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E2\", \"E64\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Both E2 (PRESSURE_SENSOR_ASM) and E64 (PressureSensor) represent the same real-world pressure sensor component, one as a SysML block and one as a CAD namespace, but they are not linked by a correspondence, leading to duplication.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 109,
+  "prompt_tokens": 9221,
+  "total_tokens": 9330,
+  "prompt_tokens_details": {
+   "cached_tokens": 8192
+  }
+ },
+ "latency_s": 1.83,
+ "timestamp": "2026-12-04T12:02:00+0100"
+}

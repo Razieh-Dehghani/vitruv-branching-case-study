@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B2",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 16384,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e6f6d0c078900d017fefd05da4ad89db3772690ac190e91036eb04cf04581da0",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E67\", \"E172\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 kept and renamed the front disc (E31 'VentedFrontDisc'), while branch 2's engineer deleted its CAD representations E67 and E172, which triggered CPR deletions of E31. In the merged result E31 still exists as part of the FrontBrakeAssembly (via E44, E55, E60) and is still linked by correspondences to E67 and E172, but those CAD elements no longer exist, so the merged models simultaneously assert that the front disc exists (SysML) and does not exist (CAD).\"\n    },\n    {\n      \"elements\": [\"E251\", \"E252\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 2 created namespaces E251 and E252 with paths under '/P0114_ASM/...', but no namespace P0114_ASM (nor P0195_ASM/P0241_ASM) exists anywhere in the merged CAD model. The two new features are therefore dangling elements attached to a non-existent assembly, a structure neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 2686,
+  "prompt_tokens": 8444,
+  "total_tokens": 11130,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2398
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 26.71,
+ "timestamp": "2026-12-04T16:26:46+0100"
+}

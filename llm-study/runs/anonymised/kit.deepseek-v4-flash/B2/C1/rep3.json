@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B2",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "acc504933ddedb6f9c2402c6cd81040eab46444045076ea670bc3541489eea43",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E251\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The VentedFrontDisc (E31) was deleted by a CPR on branch 2, but the merge result still contains the SysML block E31 and the CAD namespace E251 (created on branch 2) may represent the same real-world disc. However, E31 is present in the merged model, and E251 is a new CAD element; if they correspond, it's a duplicate representation.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 134,
+  "prompt_tokens": 9328,
+  "total_tokens": 9462,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.09,
+ "timestamp": "2026-12-04T11:58:44+0100"
+}

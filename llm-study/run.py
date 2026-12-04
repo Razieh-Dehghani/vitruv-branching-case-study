@@ -97,6 +97,9 @@ def main():
     ap.add_argument("--temperature", type=float, default=0.7, help="temperature of the sampled runs")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--no-json-mode", action="store_true")
+    ap.add_argument("--redo-truncated", action="store_true",
+                    help="re-request answers that were cut off (finish_reason=length) with a smaller max_tokens "
+                         "than --max-tokens; the cut-off answer is kept as truncated-rep<k>.json")
     args = ap.parse_args()
 
     key = os.environ.get("KI_TOOLBOX_API_KEY")
@@ -127,7 +130,12 @@ def main():
             for rep in range(args.reps + 1):
                 out = pathlib.Path(args.out) / safe / pf.parent.name / pf.stem / f"rep{rep}.json"
                 if out.exists():
-                    continue
+                    if not args.redo_truncated:
+                        continue
+                    old = json.loads(out.read_text())
+                    if old.get("finish_reason") != "length" or old["request"].get("max_tokens", 0) >= args.max_tokens:
+                        continue
+                    out.rename(out.with_name("truncated-" + out.name))
                 temp = 0.0 if rep == 0 else args.temperature
                 print(f"{model}  {pf.parent.name}  {pf.stem}  rep{rep}  T={temp}")
                 body, res, latency = chat(base, key, model, prompt["messages"], temp,

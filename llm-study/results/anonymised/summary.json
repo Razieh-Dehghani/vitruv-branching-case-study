@@ -1,0 +1,1640 @@
+{
+ "dataset": "anonymised",
+ "positive_cases": [
+  "A4",
+  "B3",
+  "B6"
+ ],
+ "negative_cases": [
+  "A1",
+  "A2",
+  "A3",
+  "A5",
+  "A6",
+  "B1",
+  "B2",
+  "B4",
+  "B5",
+  "B7",
+  "B8"
+ ],
+ "per_model_condition": [
+  {
+   "model": "baseline-R6",
+   "condition": "C2",
+   "answers": 14,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 2,
+   "false_alarms_on_negatives_rep0": 2,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [],
+   "stability_sampled": {},
+   "residual_defects_sampled": {
+    "A6": "0/0",
+    "B5": "0/0"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.0
+  },
+  {
+   "model": "kit.deepseek-v4-flash",
+   "condition": "C0",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 7,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 1,
+   "false_alarms_on_negatives_rep0": 1,
+   "false_alarms_on_positives_rep0": 7,
+   "residual_defects_detected_rep0": [],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 0,
+     "pass_all": false
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 1,
+     "pass_all": false
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "0/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.127
+  },
+  {
+   "model": "kit.deepseek-v4-flash",
+   "condition": "C1",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 6,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "5/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.473
+  },
+  {
+   "model": "kit.deepseek-v4-flash",
+   "condition": "C2",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 5,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "3/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.382
+  },
+  {
+   "model": "kit.glm-5.3-flash",
+   "condition": "C0",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 3,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 3,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 4,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 4,
+     "pass_all": false
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 3,
+     "pass_all": false
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "0/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.455
+  },
+  {
+   "model": "kit.glm-5.3-flash",
+   "condition": "C1",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 9,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "4/5",
+    "B5": "1/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.764
+  },
+  {
+   "model": "kit.glm-5.3-flash",
+   "condition": "C2",
+   "answers": 84,
+   "parse_failures": 1,
+   "truncated": 1,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 8,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "4/5",
+    "B5": "0/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.745
+  },
+  {
+   "model": "kit.mistral-small-4-119b-a8b",
+   "condition": "C0",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 2,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 4,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 1,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 1,
+   "false_alarms_on_negatives_rep0": 5,
+   "false_alarms_on_positives_rep0": 5,
+   "residual_defects_detected_rep0": [],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 0,
+     "pass_all": false
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 1,
+     "pass_all": false
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "1/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 0.4
+  },
+  {
+   "model": "kit.mistral-small-4-119b-a8b",
+   "condition": "C1",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 2,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 13,
+   "false_alarms_on_positives_rep0": 1,
+   "residual_defects_detected_rep0": [
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "5/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 1.0
+  },
+  {
+   "model": "kit.mistral-small-4-119b-a8b",
+   "condition": "C2",
+   "answers": 84,
+   "parse_failures": 0,
+   "truncated": 0,
+   "unknown_ids": 0,
+   "per_case_rep0": {
+    "A1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 3,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 3,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A3": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A4": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "A6": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B1": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B2": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B3": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B4": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 3,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B5": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 1,
+     "parsed": 1
+    },
+    "B6": {
+     "detected": 1,
+     "localised": 1,
+     "cpr_flag_correct": 1,
+     "false_alarms": 0,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B7": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    },
+    "B8": {
+     "detected": 0,
+     "localised": 0,
+     "cpr_flag_correct": 0,
+     "false_alarms": 1,
+     "pre_existing": 0,
+     "residual_defect_findings": 0,
+     "parsed": 1
+    }
+   },
+   "positives_detected_rep0": 3,
+   "false_alarms_on_negatives_rep0": 13,
+   "false_alarms_on_positives_rep0": 0,
+   "residual_defects_detected_rep0": [
+    "A6",
+    "B5"
+   ],
+   "stability_sampled": {
+    "A4": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B3": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    },
+    "B6": {
+     "runs": 5,
+     "detected_in": 5,
+     "pass_all": true
+    }
+   },
+   "residual_defects_sampled": {
+    "A6": "0/5",
+    "B5": "5/5"
+   },
+   "mean_false_alarms_per_negative_sampled": 1.073
+  }
+ ]
+}

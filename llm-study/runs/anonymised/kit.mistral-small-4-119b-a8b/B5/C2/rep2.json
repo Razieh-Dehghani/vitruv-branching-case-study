@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "023eaadd1f7f1f8288e8026b4e67d592a04441b5e1ac154da3885ba59669adaa",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E34 has two conflicting default values (245.0 and 240.0) due to changes from both branches, while E68 and E174 are CPR-driven copies with conflicting values.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 99,
+  "prompt_tokens": 11333,
+  "total_tokens": 11432,
+  "prompt_tokens_details": {
+   "cached_tokens": 11328
+  }
+ },
+ "latency_s": 2.33,
+ "timestamp": "2026-12-04T11:51:44+0100"
+}

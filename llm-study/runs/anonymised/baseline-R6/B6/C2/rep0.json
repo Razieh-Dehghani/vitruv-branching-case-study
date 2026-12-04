@@ -1,0 +1,8 @@
+{
+ "model": "baseline-R6",
+ "case": "B6",
+ "condition": "C2",
+ "rep": 0,
+ "answer": "{\"findings\": [{\"elements\": [\"E255\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type Namespace, similar names, created on different branches\"}, {\"elements\": [\"E64\", \"E2\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type Block, similar names, created on different branches\"}]}",
+ "usage": null
+}

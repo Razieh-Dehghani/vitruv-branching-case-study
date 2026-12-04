@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A3",
+ "condition": "C0",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "04a5c89954dbdfd6c51212d93246020d717b71ca4b96a6351d76a8b15a2f26d7",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The merged activity contains both 'Push brake pads together' and 'Pull brake pads apart' actions, which represent opposite physical behaviors that cannot occur simultaneously in a brake application process.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 79,
+  "prompt_tokens": 11056,
+  "total_tokens": 11135,
+  "prompt_tokens_details": {
+   "cached_tokens": 11040
+  }
+ },
+ "latency_s": 1.54,
+ "timestamp": "2026-12-04T11:45:12+0100"
+}

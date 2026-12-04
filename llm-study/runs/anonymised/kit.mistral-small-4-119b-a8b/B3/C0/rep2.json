@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B3",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1b9857481e43ab9efede5fcc1dad91a2be3caa6bdce2cfb27bbc11752ca20c8c",
+ "answer": "{\"findings\": [{\"elements\": [\"E6\", \"E63\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The merged model contains two decision points about pedal pressure (E6 in SysML) and sensor pressure (E63 in CAD) that may unintentionally represent conflicting control logic for the same braking function.\"}, {\"elements\": [\"E21\", \"E23\", \"E25\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The SysML model defines brake system structure with 'hydraulicSystem', 'rearBrakeAssemblies', and 'frontBrakeAssemblies' (E21, E23, E25), while the CAD model contains multiple mirrored brake assembly namespaces that likely represent the same physical brake assemblies.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 194,
+  "prompt_tokens": 11154,
+  "total_tokens": 11348,
+  "prompt_tokens_details": {
+   "cached_tokens": 11152
+  }
+ },
+ "latency_s": 4.04,
+ "timestamp": "2026-12-04T11:49:22+0100"
+}

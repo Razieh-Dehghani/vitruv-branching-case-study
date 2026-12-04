@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6e0de662ee3b1d632478e4faa2524a0bd467eecc4ac6def2758e419d67df9878",
+ "answer": "{\"findings\": [{\"elements\": [\"E3\", \"E63\"], \"kind\": \"other\", \"involves_cpr\": false, \"explanation\": \"SysML model defines a brake system activity model while CAD model defines a separate assembly structure, creating a semantic disconnect between behavior and structure.\"}, {\"elements\": [\"E20\", \"E64\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"SysML model defines a brake system block with specific parts (hydraulicSystem, rearBrakeAssemblies, frontBrakeAssemblies) while CAD model appears to define a completely separate assembly structure with different part hierarchies.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 154,
+  "prompt_tokens": 10859,
+  "total_tokens": 11013,
+  "prompt_tokens_details": {
+   "cached_tokens": 10848
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-04T11:48:32+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E56\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E54 (FrontCaliper) and E56 (RearCaliper) are linked to the same CAD elements (E255 and E256) via correspondences, suggesting they represent the same physical components in the CAD model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 98,
+  "prompt_tokens": 12258,
+  "total_tokens": 12356,
+  "prompt_tokens_details": {
+   "cached_tokens": 12256
+  }
+ },
+ "latency_s": 3.8,
+ "timestamp": "2026-12-04T11:53:33+0100"
+}

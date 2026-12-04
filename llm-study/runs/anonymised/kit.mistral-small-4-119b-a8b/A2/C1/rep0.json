@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\"findings\": [{\"elements\": [\"E18\", \"E19\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E18 and E19 form a cycle in the control flow where E18 leads to E4 and E19 leads to E10, but E19's target was changed to E10 which is not reachable from E7, creating an unintended loop.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 105,
+  "prompt_tokens": 11169,
+  "total_tokens": 11274,
+  "prompt_tokens_details": {
+   "cached_tokens": 720
+  }
+ },
+ "latency_s": 1.74,
+ "timestamp": "2026-12-04T11:44:26+0100"
+}

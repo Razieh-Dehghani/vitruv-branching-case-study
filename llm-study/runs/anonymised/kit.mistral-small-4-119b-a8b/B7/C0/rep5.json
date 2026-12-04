@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C0",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "d49cdb0517945f1252821f4985f8d0b74c7cdd0f6d9874dd9e4c7aa182e81494",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E255\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E54 (FrontCaliper block) and E255 (FrontCaliper namespace) appear to represent the same real-world component.\"}, {\"elements\": [\"E56\", \"E256\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E56 (RearCaliper block) and E256 (RearCaliper namespace) appear to represent the same real-world component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 145,
+  "prompt_tokens": 11030,
+  "total_tokens": 11175,
+  "prompt_tokens_details": {
+   "cached_tokens": 11024
+  }
+ },
+ "latency_s": 2.0,
+ "timestamp": "2026-12-04T11:52:56+0100"
+}

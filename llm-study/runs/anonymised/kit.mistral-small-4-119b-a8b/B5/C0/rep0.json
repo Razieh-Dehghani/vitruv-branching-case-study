@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "879e67c01c418550e2fa1fbc303cdc11e9b04e8b39f5a7ace4819d12ec726f04",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E173\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E31 (FrontDisc) and E173 (_P0035_MIR_ASM) represent the same front disc component with identical diameter (245.0), suggesting a duplicate representation of the same real-world part.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 95,
+  "prompt_tokens": 10885,
+  "total_tokens": 10980,
+  "prompt_tokens_details": {
+   "cached_tokens": 912
+  }
+ },
+ "latency_s": 3.17,
+ "timestamp": "2026-12-04T11:51:13+0100"
+}

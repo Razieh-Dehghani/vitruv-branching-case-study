@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E18\", \"E7\", \"E10\", \"E6\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 widened the guard on E18 to '[Push less or equal pressure]', so a driver holding constant pressure (Δp = 0) now takes the E7 'Pull brake pads apart' action. Combined with branch 2's rerouting of E19 to the join E10, control loops E6 -> E7 -> E10 -> E6, so 'Pull brake pads apart' can execute repeatedly without any change in pedal travel, which neither branch intended.\"\n    },\n    {\n      \"elements\": [\"E19\", \"E8\", \"E15\", \"E14\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 2 retargeted E19 from E8 to E10, leaving the decision node E8 ('pedalTravel == 0%?') with no incoming flow. As a result E15 'Turn off brake light' is unreachable, so once the brake light is turned on via E14 it can never be turned off, contradicting the brake-light behaviour that both branches' models supported on their own.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 2548,
+  "prompt_tokens": 8211,
+  "total_tokens": 10759,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2252
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 29.9,
+ "timestamp": "2026-12-04T12:28:04+0100"
+}

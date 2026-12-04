@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e6f6d0c078900d017fefd05da4ad89db3772690ac190e91036eb04cf04581da0",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E67\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E31 'VentedFrontDisc' in SysML and E67 '_P0035_ASM' in CAD both represent the same front disc component despite being deleted by one branch and preserved by CPRs.\"}, {\"elements\": [\"E31\", \"E172\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E31 'VentedFrontDisc' in SysML and E172 '_P0035_MIR_ASM' in CAD both represent the same mirrored front disc component despite being deleted by one branch and preserved by CPRs.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 176,
+  "prompt_tokens": 11516,
+  "total_tokens": 11692,
+  "prompt_tokens_details": {
+   "cached_tokens": 944
+  }
+ },
+ "latency_s": 3.79,
+ "timestamp": "2026-12-04T11:49:04+0100"
+}

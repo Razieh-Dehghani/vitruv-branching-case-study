@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B2",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "acc504933ddedb6f9c2402c6cd81040eab46444045076ea670bc3541489eea43",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E251\", \"E252\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 renamed the front disc to 'VentedFrontDisc' (E31), while branch 2 deleted E31 and created new CAD namespaces E251 and E252 representing the same front disc concept, leading to duplicate representations of the same physical part in the merged model.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 113,
+  "prompt_tokens": 9328,
+  "total_tokens": 9441,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 1.64,
+ "timestamp": "2026-12-04T11:58:41+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C0",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "deabec7da5581bd4585aa8c2fef8de170b6aa96df0a9b39fa0e2ed449920ee99",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both 'Send brake light on signal to ECU' and 'Send brake light off signal to ECU' represent separate actions for the same purpose (brake light signaling), which may lead to redundant or conflicting behavior.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 87,
+  "prompt_tokens": 11014,
+  "total_tokens": 11101,
+  "prompt_tokens_details": {
+   "cached_tokens": 11008
+  }
+ },
+ "latency_s": 1.23,
+ "timestamp": "2026-12-04T11:46:24+0100"
+}

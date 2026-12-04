@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both branches added a decision node to check a safety-related condition, but they represent the same real-world concept (brake light/safety switch decision) and are semantically overlapping.\"}, {\"elements\": [\"E23\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"The target of E23 was changed by both branches to different elements (E13 vs E11), indicating conflicting intents for the control flow.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 145,
+  "prompt_tokens": 11416,
+  "total_tokens": 11561,
+  "prompt_tokens_details": {
+   "cached_tokens": 496
+  }
+ },
+ "latency_s": 2.46,
+ "timestamp": "2026-12-04T11:43:55+0100"
+}

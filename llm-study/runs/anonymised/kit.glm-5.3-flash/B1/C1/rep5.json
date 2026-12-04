@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 16384,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "4b0231baa28d8503c6a9dc9e035a9594e5a973c0cfd99af4b36a233d9addad09",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E110\", \"E171\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The CPR re-linked the FrontDisc block E31 to the newly created CAD features E249 and E250 after branch 2 deleted the old assemblies E251/E252, but the old disc features E110 (Part__Feature158, path .../P0035_ASM/P0036) and E171 (Part__Feature229, path .../P0035_MIR_ASM/P0036_MIR) were not removed. The front disc is therefore represented twice in the merged model: once by the leftover old features and once by the new features.\"\n    },\n    {\n      \"elements\": [\"E110\", \"E171\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": false,\n      \"explanation\": \"E110 and E171 are orphaned: their enclosing namespaces E251 (_P0035_ASM) and E252 (_P0035_MIR_ASM) were deleted by branch 2, yet the child features still exist and their paths reference the deleted assemblies. The merged CAD model thus contains geometry that belongs to assemblies that no longer exist, a meaning neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 3522,
+  "prompt_tokens": 8199,
+  "total_tokens": 11721,
+  "completion_tokens_details": {
+   "reasoning_tokens": 3220
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8199,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 27.04,
+ "timestamp": "2026-12-04T16:20:06+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "0cbbd0c4c8f3285910ee3db27b1d5d63d2f5768d2b12addfa53cb31fa1ebf0d4",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The activity 'ApplyBrake' contains two actions ('Push brake pads together' and 'Pull brake pads apart') that represent opposing behaviors of the same braking mechanism, but neither action references the same physical brake pads.\"}, {\"elements\": [\"E23\", \"E25\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The 'V2BrakeSystem' block specifies exactly two 'rearBrakeAssemblies' and two 'frontBrakeAssemblies', which may conflict with the intended behavior if the system requires a different number of assemblies.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 171,
+  "prompt_tokens": 10859,
+  "total_tokens": 11030,
+  "prompt_tokens_details": {
+   "cached_tokens": 720
+  }
+ },
+ "latency_s": 7.58,
+ "timestamp": "2026-12-04T11:50:33+0100"
+}

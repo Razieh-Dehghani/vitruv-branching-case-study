@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7ef621397bf92e86d8a0f5909542504fa24cc05dab366cb0b52d51daf879dd35",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E13 'Brake light on?' and E11 'SafetySwitch pressed?' are decision nodes that lead to similar subsequent actions (E10), creating ambiguity about which condition triggers the flow to E10.\"}, {\"elements\": [\"E23\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E23's target changes from E10 to E13 in branch 1 and to E11 in branch 2, resulting in a flow that does not clearly match either engineer's intent.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 166,
+  "prompt_tokens": 11666,
+  "total_tokens": 11832,
+  "prompt_tokens_details": {
+   "cached_tokens": 11664
+  }
+ },
+ "latency_s": 1.95,
+ "timestamp": "2026-12-04T11:44:13+0100"
+}

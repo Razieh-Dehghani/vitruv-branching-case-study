@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6a4b53823878b5f4774af837e982c78288e066115e0503bf81df4d721c95c95e",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E249\", \"E250\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E31 (HydraulicSystem) corresponds to two CAD elements (E249 and E250), representing the same real-world hydraulic system twice.\"}, {\"elements\": [\"E40\", \"E68\", \"E111\", \"E137\", \"E173\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E40 (Caliper) corresponds to multiple CAD elements (E68, E111, E137, E173), suggesting duplicate representations of the same component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 180,
+  "prompt_tokens": 11431,
+  "total_tokens": 11611,
+  "prompt_tokens_details": {
+   "cached_tokens": 11424
+  }
+ },
+ "latency_s": 4.3,
+ "timestamp": "2026-12-04T11:48:18+0100"
+}

@@ -1,0 +1,8 @@
+{
+ "model": "baseline-R6",
+ "case": "A4",
+ "condition": "C2",
+ "rep": 0,
+ "answer": "{\"findings\": [{\"elements\": [\"E18\", \"E17\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type CallBehaviorAction, similar names, created on different branches\"}, {\"elements\": [\"E18\", \"E16\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type CallBehaviorAction, similar names, created on different branches\"}]}",
+ "usage": null
+}

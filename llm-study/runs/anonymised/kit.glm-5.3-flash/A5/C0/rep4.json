@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A5",
+ "condition": "C0",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "deabec7da5581bd4585aa8c2fef8de170b6aa96df0a9b39fa0e2ed449920ee99",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E40\", \"E41\", \"E45\", \"E46\", \"E35\", \"E55\", \"E33\", \"E59\", \"E42\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The brake pads (E42) are represented twice: as parts of the discs (E41 in E40, E46 in E45) and again as parts of the brake assemblies (E55 in E35, E59 in E33). The same physical pads are therefore counted twice, e.g. a front assembly would contain the disc's 2 pads plus 4 additional pads.\"\n    },\n    {\n      \"elements\": [\"E7\", \"E10\", \"E15\", \"E6\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"E7 'Pull brake pads apart' has no incoming control flow, so it is unreachable, while the release path E10 -> E15 -> E6 loops straight back to the pedal decision. In the merged activity the pads are never pulled apart even though brake pressure is reduced and recuperation occurs, a behaviour neither branch intended.\"\n    },\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"E12 'Send brake light on signal to ECU' and E13 'Send brake light off signal to ECU' have no incoming or outgoing control flows, so the merged activity never sends any brake light signal, although each branch on its own correctly signalled the brake light state.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 2656,
+  "prompt_tokens": 8070,
+  "total_tokens": 10726,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2286
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8070,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 16.18,
+ "timestamp": "2026-12-04T13:04:25+0100"
+}

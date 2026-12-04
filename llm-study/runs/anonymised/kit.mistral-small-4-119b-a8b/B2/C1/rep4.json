@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "acc504933ddedb6f9c2402c6cd81040eab46444045076ea670bc3541489eea43",
+ "answer": "{}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 2,
+  "prompt_tokens": 11269,
+  "total_tokens": 11271,
+  "prompt_tokens_details": {
+   "cached_tokens": 11264
+  }
+ },
+ "latency_s": 0.56,
+ "timestamp": "2026-12-04T11:48:58+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "055fe9ef379509a7a7b640f96ccb04eed6aad95a4b9ad059227b9cea1b3a0242",
+ "answer": "{\"findings\": [{\"elements\": [\"E21\", \"E22\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The 'hydraulicSystem' part with type E22 is included in E21, but E22 is also defined as a standalone block with its own parts (E27). This suggests duplicate representation of the hydraulic system.\"}, {\"elements\": [\"E23\", \"E24\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The 'rearBrakeAssemblies' part with type E24 is included in E21, but E24 is also defined as a standalone block with its own parts (E48). This suggests duplicate representation of the rear brake assembly.\"}, {\"elements\": [\"E25\", \"E26\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The 'frontBrakeAssemblies' part with type E26 is included in E21, but E26 is also defined as a standalone block with its own parts (E44). This suggests duplicate representation of the front brake assembly.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 269,
+  "prompt_tokens": 10849,
+  "total_tokens": 11118,
+  "prompt_tokens_details": {
+   "cached_tokens": 10848
+  }
+ },
+ "latency_s": 3.12,
+ "timestamp": "2026-12-04T11:47:41+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "12b8b63b746622405f2799be9d08a7e700491a453ff99163e2c84eb7b9879a9b",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The merged result has conflicting diameter values (240.0 vs 245.0) for the same brake disc across different models.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 82,
+  "prompt_tokens": 11072,
+  "total_tokens": 11154,
+  "prompt_tokens_details": {
+   "cached_tokens": 11056
+  }
+ },
+ "latency_s": 2.82,
+ "timestamp": "2026-12-04T11:51:35+0100"
+}

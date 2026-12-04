@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "2f9b47dd401ce3ab60863a4c41ce63e3c231c939ed882fdc54d794be8b18e74e",
+ "answer": "{\"findings\": [{\"elements\": [\"E15\", \"E26\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": true, \"explanation\": \"E15 is created and connected to E24's target and E26's source, duplicating the effect of the deleted E263, creating redundant signal flow.\"}, {\"elements\": [\"E45\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E45 is linked to multiple CAD elements (e.g., E83, E101, E102), suggesting multiple representations of the same brake pad concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 150,
+  "prompt_tokens": 11493,
+  "total_tokens": 11643,
+  "prompt_tokens_details": {
+   "cached_tokens": 11488
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-04T11:45:30+0100"
+}

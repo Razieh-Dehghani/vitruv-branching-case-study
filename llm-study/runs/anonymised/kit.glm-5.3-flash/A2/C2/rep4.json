@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A2",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 16384,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c58728645601d6b7ce864e17835563390d68ad541f082dd77ccf11b4a2271275",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E18\", \"E19\", \"E8\", \"E15\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 widened the guard E18 to '[Push less or equal pressure]', so that even at equal pressure the flow pulls the pads apart and expects the subsequent 'pedalTravel == 0%?' check (E8) to terminate the loop and turn off the brake light (E15). Branch 2 retargeted E19 from E8 to the join node E10, so after pulling the pads apart the flow bypasses E8 entirely. In the merged model the 'equal pressure' case loops back to E6 forever, E8 becomes unreachable, and E15 (turn off brake light) can never execute — a combined behaviour neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1817,
+  "prompt_tokens": 8384,
+  "total_tokens": 10201,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1620
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 16.0,
+ "timestamp": "2026-12-04T16:07:04+0100"
+}

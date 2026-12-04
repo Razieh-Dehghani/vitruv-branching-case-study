@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1920caeba189f2e2834d429de1b24ab33a913e49526c2e05ac0c7dfd811f9bd9",
+ "answer": "{\"findings\": [{\"elements\": [\"E20\", \"E64\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The SysML block E20 is linked to the same CAD namespace E64 via multiple correspondences, implying duplicate representation of the same real-world brake system.\"}, {\"elements\": [\"E22\", \"E65\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The SysML block E22 is linked to multiple CAD namespaces (E65, E216, E240, E241), suggesting duplicate representation of the hydraulic system.\"}, {\"elements\": [\"E40\", \"E69\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The SysML block E40 is linked to multiple CAD namespaces (E69, E112, E138, E175), indicating duplicate representation of the caliper.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 232,
+  "prompt_tokens": 11213,
+  "total_tokens": 11445,
+  "prompt_tokens_details": {
+   "cached_tokens": 784
+  }
+ },
+ "latency_s": 2.85,
+ "timestamp": "2026-12-04T11:50:55+0100"
+}

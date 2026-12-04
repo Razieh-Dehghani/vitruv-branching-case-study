@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "51cd1dfd4a8deb8e55653d3030d4eb34d09652908480da37c1fe1433848396db",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E121\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 intentionally deleted the CaliperBlock concept (E42) and all its links, but branch 2 extended E42 with a new 'type' value (E43), and a CPR propagated this into the CAD model as E121. The merged result therefore contains a CaliperBlock with a MONOBLOC type attribute, meaning the deleted concept is resurrected with content that neither deletion nor the addition alone intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 502,
+  "prompt_tokens": 8132,
+  "total_tokens": 8634,
+  "completion_tokens_details": {
+   "reasoning_tokens": 358
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 160.08,
+ "timestamp": "2026-12-04T15:36:39+0100"
+}

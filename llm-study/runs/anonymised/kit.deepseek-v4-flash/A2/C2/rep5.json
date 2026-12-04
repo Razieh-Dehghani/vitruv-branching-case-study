@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A2",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c58728645601d6b7ce864e17835563390d68ad541f082dd77ccf11b4a2271275",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E18\", \"E19\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 changed the guard on E18 to include 'equal pressure', while branch 2 changed E19 to target E10 directly. In the merged model, when the driver pushes with equal pressure, E18 leads to E7 (pull pads apart) but E19 now leads to E10, skipping E7, creating contradictory behavior for the same condition.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 128,
+  "prompt_tokens": 9425,
+  "total_tokens": 9553,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.02,
+ "timestamp": "2026-12-04T11:55:52+0100"
+}

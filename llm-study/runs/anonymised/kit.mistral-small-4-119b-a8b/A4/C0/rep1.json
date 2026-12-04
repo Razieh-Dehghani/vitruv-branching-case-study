@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C0",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "351d7d010e100b590434c1e783999dead31dc1f3fcedfa79fb80b63e7b7c7b9d",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The same activity 'Recuperate according to brake pressure' is represented three times (E16, E17, E18) in the merged SysML model, indicating a duplicate real-world function.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 91,
+  "prompt_tokens": 11155,
+  "total_tokens": 11246,
+  "prompt_tokens_details": {
+   "cached_tokens": 11152
+  }
+ },
+ "latency_s": 1.23,
+ "timestamp": "2026-12-04T11:45:39+0100"
+}

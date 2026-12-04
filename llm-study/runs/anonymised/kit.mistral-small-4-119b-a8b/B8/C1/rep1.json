@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "51cd1dfd4a8deb8e55653d3030d4eb34d09652908480da37c1fe1433848396db",
+ "answer": "{\"findings\": [{\"elements\": [\"E42\", \"E120\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E42 is deleted in branch 1 but modified in branch 2, while E120 is a corresponding CAD model element that is modified by a CPR. This creates an inconsistency where the CaliperBlock is both deleted and modified.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 97,
+  "prompt_tokens": 11097,
+  "total_tokens": 11194,
+  "prompt_tokens_details": {
+   "cached_tokens": 1056
+  }
+ },
+ "latency_s": 3.89,
+ "timestamp": "2026-12-04T11:54:19+0100"
+}

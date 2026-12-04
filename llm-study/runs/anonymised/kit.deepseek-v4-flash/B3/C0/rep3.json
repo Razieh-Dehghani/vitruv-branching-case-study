@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B3",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1b9857481e43ab9efede5fcc1dad91a2be3caa6bdce2cfb27bbc11752ca20c8c",
+ "answer": "{\n  \"findings\": []\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 9,
+  "prompt_tokens": 9213,
+  "total_tokens": 9222,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 0.61,
+ "timestamp": "2026-12-04T11:59:04+0100"
+}

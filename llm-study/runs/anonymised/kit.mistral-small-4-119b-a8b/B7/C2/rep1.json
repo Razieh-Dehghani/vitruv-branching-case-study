@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E56\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both FrontCaliper (E54) and RearCaliper (E56) correspond to the same CAD element namespace E256 ('RearCaliper'), indicating duplication of caliper concepts.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 88,
+  "prompt_tokens": 12258,
+  "total_tokens": 12346,
+  "prompt_tokens_details": {
+   "cached_tokens": 12256
+  }
+ },
+ "latency_s": 1.82,
+ "timestamp": "2026-12-04T11:53:22+0100"
+}

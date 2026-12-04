@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B4",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfdef1dca448c954c9e430d830df7c87187dd8afe139e5bc5919bae8b404ac7e",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E20\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The block name was changed to 'V2BrakeSystem' on branch 1 and to 'BrakeSystemV2' on branch 2, resulting in a single name that reflects neither engineer's intended naming.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 95,
+  "prompt_tokens": 9081,
+  "total_tokens": 9176,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 2.15,
+ "timestamp": "2026-12-04T12:00:13+0100"
+}

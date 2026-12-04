@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A6",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b07e4d9f80dfd27ef25708e7a8089f48ab529fd1b27843890ff1cebb6661dd45",
+ "answer": "{\"findings\": [{\"elements\": [\"E14\", \"E12\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E14 and E12 both send signals to the ECU but represent conflicting behaviors (shut-off vs. brake light control).\"}, {\"elements\": [\"E14\", \"E13\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E14 and E13 both send signals to the ECU but represent mutually exclusive states (on vs. off).\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 138,
+  "prompt_tokens": 11246,
+  "total_tokens": 11384,
+  "prompt_tokens_details": {
+   "cached_tokens": 656
+  }
+ },
+ "latency_s": 2.32,
+ "timestamp": "2026-12-04T11:47:11+0100"
+}

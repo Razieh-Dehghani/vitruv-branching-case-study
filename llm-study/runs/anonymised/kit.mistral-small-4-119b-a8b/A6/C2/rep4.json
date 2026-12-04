@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A6",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "ce448fdc3ed75a394708826f75174bc82815dea5a21e03cc36ef7d5b223f3c38",
+ "answer": "{\"findings\": [{\"elements\": [\"E14\", \"E12\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E12 and E14 represent sending signals to the ECU for brake light control, creating duplicate behavior in the activity.\"}, {\"elements\": [\"E43\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": true, \"explanation\": \"Multiple associations (E69, E70, E71, E72) from E43 to different brake assemblies imply redundant brake pad instances.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 136,
+  "prompt_tokens": 11495,
+  "total_tokens": 11631,
+  "prompt_tokens_details": {
+   "cached_tokens": 11488
+  }
+ },
+ "latency_s": 1.56,
+ "timestamp": "2026-12-04T11:47:29+0100"
+}

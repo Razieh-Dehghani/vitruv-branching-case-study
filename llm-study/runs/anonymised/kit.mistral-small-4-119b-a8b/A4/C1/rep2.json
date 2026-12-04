@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "436dc84dded4b3c5e0427d6b7620801db1923707c8d2267d27cdd80b8a28e26b",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Three distinct 'Recuperate according to brake pressure' actions exist in the merged activity without clear semantic distinction.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 70,
+  "prompt_tokens": 11395,
+  "total_tokens": 11465,
+  "prompt_tokens_details": {
+   "cached_tokens": 672
+  }
+ },
+ "latency_s": 1.32,
+ "timestamp": "2026-12-04T11:45:52+0100"
+}

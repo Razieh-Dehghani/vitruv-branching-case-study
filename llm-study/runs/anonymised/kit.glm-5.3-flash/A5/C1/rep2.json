@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\", \"E20\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 removed the entire brake-light behavior (deleting the 'Brake light on?' decision and its control flows), while branch 2, via a CPR, replaced the direct light actions with E12 'Send brake light on signal to ECU' and E13 'Send brake light off signal to ECU'. In the merged model E12 survives but has no incoming or outgoing control flow (E263-E266 were deleted on branch 1), so the brake light on signal is never sent, while E13 still sends the off signal when pedalTravel reaches 0% via E20 - a mixed result that neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1871,
+  "prompt_tokens": 8383,
+  "total_tokens": 10254,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1681
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8383,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 35.4,
+ "timestamp": "2026-12-04T13:17:28+0100"
+}

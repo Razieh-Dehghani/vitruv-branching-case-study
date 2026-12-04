@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "12b8b63b746622405f2799be9d08a7e700491a453ff99163e2c84eb7b9879a9b",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The merged result shows conflicting diameter values (240.0 vs 245.0) for the same real-world component across SysML and CAD models due to inconsistent CPR and engineer changes.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 94,
+  "prompt_tokens": 11072,
+  "total_tokens": 11166,
+  "prompt_tokens_details": {
+   "cached_tokens": 11056
+  }
+ },
+ "latency_s": 1.81,
+ "timestamp": "2026-12-04T11:51:28+0100"
+}

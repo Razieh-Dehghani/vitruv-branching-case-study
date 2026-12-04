@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both elements represent sending a brake light signal to the ECU, creating two separate actions for what should be a single signal control concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 70,
+  "prompt_tokens": 11367,
+  "total_tokens": 11437,
+  "prompt_tokens_details": {
+   "cached_tokens": 11360
+  }
+ },
+ "latency_s": 1.39,
+ "timestamp": "2026-12-04T11:46:28+0100"
+}

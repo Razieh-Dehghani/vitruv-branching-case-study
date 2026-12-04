@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "055fe9ef379509a7a7b640f96ccb04eed6aad95a4b9ad059227b9cea1b3a0242",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E36\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E31 (FrontDisc) and E36 (RearDisc) include parts of type E33 (BrakePad), which may unintentionally duplicate the representation of brake pads across front and rear assemblies.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 89,
+  "prompt_tokens": 10849,
+  "total_tokens": 10938,
+  "prompt_tokens_details": {
+   "cached_tokens": 10848
+  }
+ },
+ "latency_s": 1.08,
+ "timestamp": "2026-12-04T11:47:42+0100"
+}

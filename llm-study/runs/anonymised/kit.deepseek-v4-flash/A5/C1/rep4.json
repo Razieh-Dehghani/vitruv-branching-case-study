@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\", \"E14\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The merged model has both a brake light on/off signal sent to the ECU (E12, E13) and a SafetySwitch pressed signal sent to the ECU (E14), but the original intent was to turn on/off the brake light directly. The two branches implemented different mechanisms for the same function, leading to contradictory behavior.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 127,
+  "prompt_tokens": 9400,
+  "total_tokens": 9527,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 2.15,
+ "timestamp": "2026-12-04T11:57:05+0100"
+}

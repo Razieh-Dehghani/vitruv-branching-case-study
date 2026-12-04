@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "4b0231baa28d8503c6a9dc9e035a9594e5a973c0cfd99af4b36a233d9addad09",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E249\", \"E250\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The merged result has two new CAD namespaces (E249, E250) corresponding to the same SysML association E31, representing the same real-world hydraulic system connection twice.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 91,
+  "prompt_tokens": 11183,
+  "total_tokens": 11274,
+  "prompt_tokens_details": {
+   "cached_tokens": 608
+  }
+ },
+ "latency_s": 1.78,
+ "timestamp": "2026-12-04T11:47:49+0100"
+}

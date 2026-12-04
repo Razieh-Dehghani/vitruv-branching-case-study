@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "d5cb0fe0013044e7a1662ad80322ce5ab9f7b8c517f88b21b053f10855f4d2c6",
+ "answer": "{\"findings\": [{\"elements\": [\"E42\", \"E43\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E42 is deleted in branch 1 but modified in branch 2, creating a contradiction where the CaliperBlock element is both removed and updated in the merged result.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 81,
+  "prompt_tokens": 11354,
+  "total_tokens": 11435,
+  "prompt_tokens_details": {
+   "cached_tokens": 11344
+  }
+ },
+ "latency_s": 3.11,
+ "timestamp": "2026-12-04T11:54:50+0100"
+}

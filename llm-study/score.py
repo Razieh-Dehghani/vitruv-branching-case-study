@@ -38,6 +38,8 @@ def parse_answer(text):
             continue
         if isinstance(obj, dict) and isinstance(obj.get("findings"), list):
             return [f for f in obj["findings"] if isinstance(f, dict)], True
+        if obj == {}:
+            return [], True   # some models answer "no findings" with an empty object
     return [], False
 
 
@@ -46,7 +48,11 @@ def match(finding_ids, expected):
     return sum(hit) >= 2, all(hit)
 
 
-def score_answer(findings, aliases, expected_list, touched=frozenset()):
+def hits_defect(ids, defect):
+    return all(set(g) & ids for g in defect["groups"])
+
+
+def score_answer(findings, aliases, expected_list, touched=frozenset(), defects=()):
     """aliases: alias -> real ID. Returns a dict of metrics for one answer."""
     unknown = 0
     resolved = []
@@ -61,7 +67,8 @@ def score_answer(findings, aliases, expected_list, touched=frozenset()):
         resolved.append((f, ids))
 
     detected, localised, cpr_ok = set(), set(), set()
-    false_alarms = pre_existing = 0
+    false_alarms = pre_existing = residual = 0
+    defects_hit = set()
     for f, ids in resolved:
         matched = False
         for e in expected_list:
@@ -74,6 +81,13 @@ def score_answer(findings, aliases, expected_list, touched=frozenset()):
                 if "involves_cpr" in e and bool(f.get("involves_cpr")) == e["involves_cpr"]:
                     cpr_ok.add(e["id"])
         if not matched:
+            hit = [d["id"] for d in defects if hits_defect(ids, d)]
+            if hit:
+                residual += 1
+                defects_hit.update(hit)
+                f["_category"] = "residual_defect"
+                continue
+            f["_category"] = "unmatched"
             if ids and touched and not (ids & touched):
                 pre_existing += 1
             else:
@@ -86,6 +100,8 @@ def score_answer(findings, aliases, expected_list, touched=frozenset()):
         "cpr_flag_correct": len(cpr_ok),
         "false_alarms": false_alarms,
         "pre_existing": pre_existing,
+        "residual_defect_findings": residual,
+        "defects_hit": len(defects_hit),
         "unknown_ids": unknown,
         "kinds_invalid": sum(1 for f in findings if f.get("kind") not in KINDS),
     }
@@ -96,20 +112,31 @@ def main():
     ap.add_argument("--runs", default="runs/anonymised")
     ap.add_argument("--prompts", default="prompts/anonymised")
     ap.add_argument("--oracle", default="oracle.json")
+    ap.add_argument("--defects", default="defects.json")
     ap.add_argument("--out", default="results/anonymised")
     args = ap.parse_args()
 
     oracle = {k: v for k, v in json.loads(pathlib.Path(args.oracle).read_text()).items() if not k.startswith("_")}
-    rows = []
+    defects_all = {k: v for k, v in json.loads(pathlib.Path(args.defects).read_text()).items()
+                   if not k.startswith("_")} if pathlib.Path(args.defects).exists() else {}
+    rows, unmatched = [], []
     for f in sorted(pathlib.Path(args.runs).glob("*/*/*/rep*.json")):
         rec = json.loads(f.read_text())
         case_dir = pathlib.Path(args.prompts) / rec["case"]
         aliases = json.loads((case_dir / "aliases.json").read_text())
         touched = frozenset(json.loads((case_dir / "meta.json").read_text())["touched"])
         findings, ok = parse_answer(rec.get("answer"))
-        m = score_answer(findings, aliases, oracle.get(rec["case"], []), touched)
+        m = score_answer(findings, aliases, oracle.get(rec["case"], []), touched, defects_all.get(rec["case"], []))
+        for x in findings:
+            if rec["rep"] == 0 and x.get("_category"):
+                unmatched.append({"model": rec["model"], "case": rec["case"], "condition": rec["condition"],
+                                  "auto_category": x["_category"], "kind": x.get("kind"),
+                                  "elements": " ".join(aliases.get(str(a).strip(), "?" + str(a))
+                                                       for a in x.get("elements") or []),
+                                  "explanation": x.get("explanation"), "manual_category": ""})
         rows.append({"model": rec["model"], "case": rec["case"], "condition": rec["condition"],
                      "rep": rec["rep"], "parsed": int(ok), "finish_reason": rec.get("finish_reason"),
+                     "truncated": int(rec.get("finish_reason") == "length"),
                      "prompt_tokens": (rec.get("usage") or {}).get("prompt_tokens"),
                      "completion_tokens": (rec.get("usage") or {}).get("completion_tokens"),
                      "latency_s": rec.get("latency_s"), **m})
@@ -122,6 +149,12 @@ def main():
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
+    # coding sheet for the unmatched rep0 findings (contains element names: do NOT share for the original data)
+    if unmatched:
+        with open(out / "unmatched_rep0.csv", "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(unmatched[0].keys()))
+            w.writeheader()
+            w.writerows(unmatched)
 
     # ---- aggregation -------------------------------------------------------------------------
     positives = sorted(c for c, e in oracle.items() if e)
@@ -137,15 +170,18 @@ def main():
         entry = {
             "model": model, "condition": cond,
             "answers": len(rs), "parse_failures": sum(1 - r["parsed"] for r in rs),
+            "truncated": sum(r["truncated"] for r in rs),
             "unknown_ids": sum(r["unknown_ids"] for r in rs),
             "per_case_rep0": {r["case"]: {"detected": r["detected"], "localised": r["localised"],
                                           "cpr_flag_correct": r["cpr_flag_correct"],
                                           "false_alarms": r["false_alarms"], "pre_existing": r["pre_existing"],
+                                          "residual_defect_findings": r["residual_defect_findings"],
                                           "parsed": r["parsed"]}
                               for r in sorted(main_runs, key=lambda r: r["case"])},
             "positives_detected_rep0": sum(r["detected"] for r in main_runs if r["case"] in positives),
             "false_alarms_on_negatives_rep0": sum(r["false_alarms"] for r in main_runs if r["case"] not in positives),
             "false_alarms_on_positives_rep0": sum(r["false_alarms"] for r in main_runs if r["case"] in positives),
+            "residual_defects_detected_rep0": sorted(r["case"] for r in main_runs if r["defects_hit"]),
         }
         # stability: per positive case, in how many sampled runs it was detected (pass^k = all of them)
         stab = {}
@@ -155,6 +191,9 @@ def main():
                 stab[c] = {"runs": len(cs), "detected_in": sum(1 for r in cs if r["detected"] > 0),
                            "pass_all": all(r["detected"] > 0 for r in cs)}
         entry["stability_sampled"] = stab
+        entry["residual_defects_sampled"] = {
+            c: f"{sum(1 for r in sampled if r['case'] == c and r['defects_hit'])}/{sum(1 for r in sampled if r['case'] == c)}"
+            for c in sorted(defects_all)}
         entry["mean_false_alarms_per_negative_sampled"] = round(
             sum(r["false_alarms"] for r in sampled if r["case"] not in positives)
             / max(1, sum(1 for r in sampled if r["case"] not in positives)), 3)
@@ -162,11 +201,12 @@ def main():
 
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     print(f"{len(rows)} answers scored -> {out/'scores.csv'}, {out/'summary.json'}")
-    print(f"{'model':40s} {'cond':4s} {'pos.detected':>12s} {'FA(neg)':>8s} {'parse-fail':>10s}")
+    print(f"{'model':32s} {'cond':4s} {'pos.detected':>12s} {'FA(neg)':>8s} {'defects':>8s} {'parse-fail':>10s} {'trunc':>6s}")
     for e in summary["per_model_condition"]:
-        print(f"{e['model'][:40]:40s} {e['condition']:4s} "
+        print(f"{e['model'][:32]:32s} {e['condition']:4s} "
               f"{e['positives_detected_rep0']:>6d}/{len(positives):<5d} "
-              f"{e['false_alarms_on_negatives_rep0']:>8d} {e['parse_failures']:>10d}")
+              f"{e['false_alarms_on_negatives_rep0']:>8d} {','.join(e['residual_defects_detected_rep0']) or '-':>8s} "
+              f"{e['parse_failures']:>10d} {e['truncated']:>6d}")
 
 
 if __name__ == "__main__":

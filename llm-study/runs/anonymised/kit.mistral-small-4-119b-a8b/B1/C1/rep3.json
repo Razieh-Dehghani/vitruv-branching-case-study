@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "4b0231baa28d8503c6a9dc9e035a9594e5a973c0cfd99af4b36a233d9addad09",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E39\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"The merged models contain conflicting default values for brake pad thickness: E34 has 5.0 while E39 has 3.0, representing incompatible design decisions for rear brake pads.\"}, {\"elements\": [\"E12\", \"E13\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"Both control flows E12 and E13 from E6 lead to brake-related actions (pushing and pulling brake pads), creating redundant behavior where pressure changes could trigger conflicting braking operations.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 161,
+  "prompt_tokens": 11183,
+  "total_tokens": 11344,
+  "prompt_tokens_details": {
+   "cached_tokens": 11168
+  }
+ },
+ "latency_s": 1.83,
+ "timestamp": "2026-12-04T11:47:55+0100"
+}

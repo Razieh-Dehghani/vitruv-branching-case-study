@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1920caeba189f2e2834d429de1b24ab33a913e49526c2e05ac0c7dfd811f9bd9",
+ "answer": "{\"findings\": [{\"elements\": [\"E20\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The block 'V2BrakeSystem' appears to represent the same real-world brake system as 'BrakeSystemV2', but is duplicated due to independent renames in both branches.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 76,
+  "prompt_tokens": 11213,
+  "total_tokens": 11289,
+  "prompt_tokens_details": {
+   "cached_tokens": 11200
+  }
+ },
+ "latency_s": 1.64,
+ "timestamp": "2026-12-04T11:50:57+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B3",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "53d79775643d49ad09ed199745930f92ecc1e727da70abf1ab48bece3091e9f7",
+ "answer": "{\"findings\": [{\"elements\": [\"E63\", \"E69\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both branches created distinct blocks ('PressureSensors' and 'Sensors') to represent sensor systems, leading to two separate but semantically identical sensor hierarchies.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 75,
+  "prompt_tokens": 11766,
+  "total_tokens": 11841,
+  "prompt_tokens_details": {
+   "cached_tokens": 11760
+  }
+ },
+ "latency_s": 13.19,
+ "timestamp": "2026-12-04T11:49:51+0100"
+}

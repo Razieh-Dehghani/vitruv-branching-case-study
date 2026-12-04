@@ -15,6 +15,7 @@ The models only **detect and explain**; they never choose a side or resolve a co
 | `render.py` | Turns the exported merge states into prompts with opaque element aliases |
 | `baseline.py` | Deterministic baseline (requirement R6: same type, similar name, created on both branches) |
 | `run.py` | Sends the prompts to an OpenAI-compatible endpoint (KIT KI-Toolbox) and stores the raw answers |
+| `defects.json` | Residual merge defects of the prototype (A6, B5), added after the first run; see Metrics |
 | `score.py` | Scores the answers and writes `scores.csv` and an aggregate-only `summary.json` |
 
 ## Conditions
@@ -73,6 +74,13 @@ Per prompt and model: one run at temperature 0 (main result) and 5 runs at tempe
 Answers are stored in `runs/<dataset>/<model>/<case>/<condition>/rep<k>.json`; interrupted runs resume.
 If `/chat/completions` returns 404, add `--base https://ki-toolbox.scc.kit.edu/api/v1`.
 
+Reasoning models can exhaust the token budget before they write the JSON (`finish_reason = length`). Such
+answers are requested again with a larger budget; the cut-off answer is kept as `truncated-rep<k>.json`:
+
+```sh
+python3 run.py --models <id> --redo-truncated --max-tokens 16384
+```
+
 ### 4. Baseline and scoring
 
 ```sh
@@ -100,3 +108,10 @@ A reported finding **detects** an expected one if it names elements of at least 
 parts) measure them. Also reported: unparseable answers, aliases that do not exist (hallucinated IDs),
 whether the CPR involvement of B6 is recognised, and in how many of the sampled runs each positive case is
 detected (all of them = pass^k).
+
+**Residual merge defects** (`defects.json`, added after the first run): in A6 and B5 the prototype returns
+`SUCCESS` although the merged state is wrong. A finding that names elements of every group of such a defect is
+counted as `residual_defect` and not as a false alarm. The element sets come from the scenario definitions.
+`results/<dataset>/unmatched_rep0.csv` lists every unmatched rep-0 finding with an automatic category and an
+empty `manual_category` column for manual coding. It contains element names: do not share it for the original
+data. An empty JSON object (`{}`) counts as "no findings".

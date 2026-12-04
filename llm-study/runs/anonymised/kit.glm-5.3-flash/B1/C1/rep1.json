@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B1",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "4b0231baa28d8503c6a9dc9e035a9594e5a973c0cfd99af4b36a233d9addad09",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E34\", \"E249\", \"E250\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 changed the FrontDisc (E31) diameter to 240.0 (E34), while branch 2 independently deleted the disc's original CAD representation and created new geometry (E249, E250) without knowledge of that change. The CPR then re-linked E31 to this new CAD geometry, so the merged model asserts that the freshly authored CAD features correspond to a disc definition (diameter 240.0) that the CAD engineer never incorporated, pairing incompatible design decisions in one model.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 3032,
+  "prompt_tokens": 8199,
+  "total_tokens": 11231,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2865
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 19.35,
+ "timestamp": "2026-12-04T13:47:26+0100"
+}

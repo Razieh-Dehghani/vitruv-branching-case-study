@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6e0de662ee3b1d632478e4faa2524a0bd467eecc4ac6def2758e419d67df9878",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E36\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E31 (VentedFrontDisc) and E36 (RearDisc) represent disc brake components, but the merged model suggests two distinct brake disc concepts where only one (front vs. rear) is intended.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 89,
+  "prompt_tokens": 10859,
+  "total_tokens": 10948,
+  "prompt_tokens_details": {
+   "cached_tokens": 10848
+  }
+ },
+ "latency_s": 1.74,
+ "timestamp": "2026-12-04T11:48:33+0100"
+}

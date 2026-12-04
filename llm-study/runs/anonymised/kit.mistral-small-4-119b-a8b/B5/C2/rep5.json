@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "023eaadd1f7f1f8288e8026b4e67d592a04441b5e1ac154da3885ba59669adaa",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E34.defaultValue is set to both '245.0' (from branch 1) and '240.0' (from branch 2), creating incompatible diameter values for the same brake pad property.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 99,
+  "prompt_tokens": 11333,
+  "total_tokens": 11432,
+  "prompt_tokens_details": {
+   "cached_tokens": 11328
+  }
+ },
+ "latency_s": 2.55,
+ "timestamp": "2026-12-04T11:51:51+0100"
+}

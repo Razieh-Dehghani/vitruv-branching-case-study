@@ -1,0 +1,8 @@
+{
+ "model": "baseline-R6",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 0,
+ "answer": "{\"findings\": []}",
+ "usage": null
+}

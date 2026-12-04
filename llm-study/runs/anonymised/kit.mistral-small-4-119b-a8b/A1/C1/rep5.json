@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E13 'Brake light on?' and E11 'SafetySwitch pressed?' are decision nodes that lead to E10 via 'No' flows, creating an unintended duplicate decision point.\"}, {\"elements\": [\"E14\", \"E15\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"Both E14 'Turn on brake light' and E15 'Turn off brake light' are call behavior actions that lead to E10, which may result in redundant brake light control actions.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 165,
+  "prompt_tokens": 11416,
+  "total_tokens": 11581,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 2.66,
+ "timestamp": "2026-12-04T11:43:59+0100"
+}

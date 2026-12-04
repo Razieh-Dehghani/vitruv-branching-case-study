@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C0",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "055fe9ef379509a7a7b640f96ccb04eed6aad95a4b9ad059227b9cea1b3a0242",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"The activity 'ApplyBrake' contains both 'Push brake pads together' and 'Pull brake pads apart', which may lead to conflicting actions in the brake system.\"}, {\"elements\": [\"E4\", \"E7\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"The control flows from E6 suggest that both increasing and decreasing pedal travel (Δp) lead to pushing pads together, but one flow leads to pulling them apart, creating contradictory intent.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 150,
+  "prompt_tokens": 10849,
+  "total_tokens": 10999,
+  "prompt_tokens_details": {
+   "cached_tokens": 576
+  }
+ },
+ "latency_s": 4.36,
+ "timestamp": "2026-12-04T11:47:38+0100"
+}

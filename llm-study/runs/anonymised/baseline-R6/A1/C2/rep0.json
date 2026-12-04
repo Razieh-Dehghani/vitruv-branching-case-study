@@ -1,0 +1,8 @@
+{
+ "model": "baseline-R6",
+ "case": "A1",
+ "condition": "C2",
+ "rep": 0,
+ "answer": "{\"findings\": [{\"elements\": [\"E27\", \"E24\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type ControlFlow, similar names, created on different branches\"}, {\"elements\": [\"E28\", \"E25\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"same type ControlFlow, similar names, created on different branches\"}]}",
+ "usage": null
+}

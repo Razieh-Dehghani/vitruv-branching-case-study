@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E18\", \"E19\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 widened the guard on E18 to '[Push less or equal pressure]', relying on the downstream check E8 ('pedalTravel == 0%?') to terminate the loop when the pedal is not moved. Branch 2 rerouted E19 from E8 to the join node E10, relying on the original guard '[Push less]' to exclude the equal-pressure case. In the merged model, when pedalTravel equals 0% the flow takes E18 to 'Pull brake pads apart' (E7) and then loops via E10 back to E6 without ever evaluating E8, so the pads are pulled apart repeatedly in an endless cycle and the 'Turn off brake light' path (E15) can never be reached — a behaviour neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1863,
+  "prompt_tokens": 8211,
+  "total_tokens": 10074,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1649
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 12.33,
+ "timestamp": "2026-12-04T12:29:08+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E251\", \"E252\", \"E253\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The caliper blocks E54 (FrontCaliper) and the namespaces E251, E252, E253, E254 (FrontCaliper, _P0003_ASM, _P0003_MIR_ASM, _P0038_ASM, _P0038_MIR_ASM) appear to represent the same real-world component but are duplicated across the SysML and CAD models.\"}, {\"elements\": [\"E56\", \"E247\", \"E248\", \"E249\", \"E250\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The caliper blocks E56 (RearCaliper) and the namespaces E247, E248, E249, E250 (_P0197_ASM, _P0197_MIR_ASM, _P0246_ASM, _P0246_MIR_ASM) appear to represent the same real-world component but are duplicated across the SysML and CAD models.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 314,
+  "prompt_tokens": 12015,
+  "total_tokens": 12329,
+  "prompt_tokens_details": {
+   "cached_tokens": 12000
+  }
+ },
+ "latency_s": 5.61,
+ "timestamp": "2026-12-04T11:53:18+0100"
+}

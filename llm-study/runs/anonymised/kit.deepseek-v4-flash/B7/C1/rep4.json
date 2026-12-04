@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The caliper block was split into FrontCaliper and RearCaliper on branch 1, while branch 2 deleted the old assembly namespaces and added new ones. The merged model retains both the new caliper types and the new namespaces, but the old caliper type E257 was deleted, leaving the new namespaces without a corresponding block, effectively duplicating the caliper concept across different representations.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 153,
+  "prompt_tokens": 9929,
+  "total_tokens": 10082,
+  "prompt_tokens_details": {
+   "cached_tokens": 768
+  }
+ },
+ "latency_s": 3.15,
+ "timestamp": "2026-12-04T12:02:35+0100"
+}
