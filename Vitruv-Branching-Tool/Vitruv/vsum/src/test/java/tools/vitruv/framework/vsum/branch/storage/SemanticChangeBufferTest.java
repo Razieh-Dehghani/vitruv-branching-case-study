@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import tools.vitruv.change.atomic.EChange;
 import tools.vitruv.change.atomic.eobject.EObjectExistenceEChange;
 import tools.vitruv.change.atomic.feature.FeatureEChange;
+import tools.vitruv.change.atomic.feature.reference.RemoveEReference;
+import tools.vitruv.change.atomic.uuid.Uuid;
 import tools.vitruv.change.composite.description.PropagatedChange;
 import tools.vitruv.change.composite.description.VitruviusChange;
 
@@ -231,6 +233,27 @@ class SemanticChangeBufferTest {
         buffer.finishedChangePropagation(List.of(propagatedChange));
 
         assertTrue(buffer.drainChanges().changesByResource().containsKey("unknown-resource"));
+    }
+
+    @Test
+    @DisplayName("Records the UUIDs of the elements each change involves, including removed ones")
+    void recordsElementUuidsOfEachChange() {
+        RemoveEReference<EObject> removal = mock(RemoveEReference.class);
+        when(removal.getAffectedElement()).thenReturn(elementA);
+        when(elementA.eResource()).thenReturn(resourceA);
+        when(resourceA.getURI()).thenReturn(URI.createURI("file:///models/A.xmi"));
+        RemoveEReference<Uuid> uuidRemoval = mock(RemoveEReference.class);
+        when(uuidRemoval.getAffectedElement()).thenReturn(EChangeToEntryConverterTest.uuid("system"));
+        when(uuidRemoval.getOldValue()).thenReturn(EChangeToEntryConverterTest.uuid("p2"));
+        VitruviusChange<Uuid> uuidChange = mock(VitruviusChange.class);
+        when(uuidChange.getEChanges()).thenReturn(List.of(uuidRemoval));
+        setupPropagatedChange(propagatedChange, originalChangeA, List.of(removal));
+
+        buffer.startedChangePropagation(uuidChange);
+        buffer.finishedChangePropagation(List.of(propagatedChange));
+
+        assertEquals(new ChangeElementUuids("Uuid(system)", "Uuid(p2)", null),
+                buffer.drainChanges().elementUuids().get(removal));
     }
 
     private void setupFeatureChange(FeatureEChange<EObject, EStructuralFeature> change,

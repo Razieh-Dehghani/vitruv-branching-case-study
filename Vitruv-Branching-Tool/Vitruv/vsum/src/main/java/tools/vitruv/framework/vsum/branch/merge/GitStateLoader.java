@@ -5,14 +5,22 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevSort;
 import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.treewalk.EmptyTreeIterator;
+import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.treewalk.filter.AndTreeFilter;
+import org.eclipse.jgit.treewalk.filter.PathFilter;
+import org.eclipse.jgit.treewalk.filter.TreeFilter;
 
 import tools.vitruv.change.interaction.InteractionResultProvider;
 import tools.vitruv.change.propagation.ChangePropagationSpecification;
@@ -26,6 +34,10 @@ import tools.vitruv.framework.vsum.internal.InternalVirtualModel;
 public class GitStateLoader {
 
     private static final Logger LOGGER = LogManager.getLogger(GitStateLoader.class);
+    private static final String VSUM_DATA_DIR = ".vitruvius/vsum";
+    private static final String MODELS_FILE = "models.models";
+    private static final String UUID_FILE = "uuid.uuid";
+    private static final String CORRESPONDENCE_FILE = "correspondences.correspondence";
 
     private final Path repoRoot;
 
@@ -34,8 +46,12 @@ public class GitStateLoader {
     }
 
     /**
-     * Checks out the VSUM files at a specific commit into a temporary directory.
-     * Creates a fresh clone/worktree of the repo at the given commit.
+     * Checks out the files of a specific commit into a temporary directory, from which
+     * {@link #loadVsumFromDir} can load the commit's VSUM.
+     *
+     * <p>A commit holds the VSUM data of several branches ({@code .vitruvius/vsum/<branch>/}), but
+     * only one of them belongs to the commit's models. The directory is made a git repository on
+     * that branch, because the VSUM loads the data of the branch its folder's repository is on.
      *
      * @param commitSha the commit to load
      * @param tempDir   the temporary directory to check out into
@@ -47,14 +63,14 @@ public class GitStateLoader {
 
         // Use JGit to read the commit's tree and extract files to tempDir.
         // This avoids clone conflicts when the source repo has open file handles.
-        try (Git git = Git.open(repoRoot.toFile())) {
+        Optional<String> vsumBranch;
+        try (Git git = Git.open(repoRoot.toFile());
+             RevWalk walk = new RevWalk(git.getRepository())) {
             var repo = git.getRepository();
-            var revCommit = new org.eclipse.jgit.revwalk.RevWalk(repo)
-                    .parseCommit(repo.resolve(commitSha));
-            var tree = revCommit.getTree();
+            RevCommit revCommit = walk.parseCommit(repo.resolve(commitSha));
 
-            try (var treeWalk = new org.eclipse.jgit.treewalk.TreeWalk(repo)) {
-                treeWalk.addTree(tree);
+            try (var treeWalk = new TreeWalk(repo)) {
+                treeWalk.addTree(revCommit.getTree());
                 treeWalk.setRecursive(true);
                 while (treeWalk.next()) {
                     String path = treeWalk.getPathString();
@@ -66,6 +82,73 @@ public class GitStateLoader {
                     Files.write(outFile, loader.getBytes());
                 }
             }
+            vsumBranch = vsumBranchOf(repo, walk, revCommit);
+        }
+        initStateRepository(tempDir, vsumBranch.orElse(null));
+    }
+
+    /**
+     * The branch whose VSUM data belongs to the models of a commit: every commit of a branch
+     * commits that branch's VSUM data together with its models, so it is the branch whose VSUM
+     * data the commit, or its nearest ancestor that changed any VSUM data, changed.
+     */
+    private static Optional<String> vsumBranchOf(Repository repo, RevWalk walk, RevCommit commit)
+            throws IOException {
+        walk.reset();
+        walk.sort(RevSort.TOPO);
+        walk.markStart(commit);
+        for (RevCommit candidate : walk) {
+            Optional<String> branch = vsumBranchChangedBy(repo, walk, candidate);
+            if (branch.isPresent()) {
+                return branch;
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<String> vsumBranchChangedBy(Repository repo, RevWalk walk, RevCommit commit)
+            throws IOException {
+        try (TreeWalk diff = new TreeWalk(repo)) {
+            if (commit.getParentCount() > 0) {
+                diff.addTree(walk.parseCommit(commit.getParent(0)).getTree());
+            } else {
+                diff.addTree(new EmptyTreeIterator());
+            }
+            diff.addTree(commit.getTree());
+            diff.setRecursive(true);
+            diff.setFilter(AndTreeFilter.create(PathFilter.create(VSUM_DATA_DIR), TreeFilter.ANY_DIFF));
+            while (diff.next()) {
+                Path changed = Path.of(diff.getPathString());
+                String fileName = changed.getFileName().toString();
+                if (fileName.equals(MODELS_FILE) || fileName.equals(UUID_FILE)) {
+                    return Optional.of(Path.of(VSUM_DATA_DIR).relativize(changed.getParent())
+                            .toString().replace('\\', '/'));
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Makes the state directory a git repository on the given branch, with one commit, so that
+     * the VSUM can resolve its branch when it is loaded from the directory.
+     *
+     * @param branch the branch, or {@code null} for git's default branch if the state holds no
+     *               VSUM data
+     */
+    private static void initStateRepository(Path stateDir, String branch) throws IOException {
+        try (Git stateGit = Git.init()
+                .setDirectory(stateDir.toFile())
+                .setInitialBranch(branch)
+                .call()) {
+            stateGit.add().addFilepattern(".").call();
+            stateGit.commit()
+                    .setMessage("merge-engine-init")
+                    .setAllowEmpty(true)
+                    .setAuthor("vitruvius-merge", "merge@vitruvius")
+                    .call();
+        } catch (GitAPIException e) {
+            throw new IOException("failed to init scratch git repo in " + stateDir + ": " + e.getMessage(), e);
         }
     }
 
@@ -78,42 +161,18 @@ public class GitStateLoader {
     /**
      * Creates a fresh VirtualModel from a VSUM stored on disk.
      *
-     * @param vsumFolder the folder containing the VSUM data (models, uuid, correspondences)
+     * @param vsumFolder a folder prepared by {@link #checkoutStateAtCommit}, or a copy of one,
+     *                   containing the models and the VSUM data
      * @param specs      the change propagation specifications to register
      * @return an initialized InternalVirtualModel
      */
     public static InternalVirtualModel loadVsumFromDir(
             Path vsumFolder,
             Collection<ChangePropagationSpecification> specs,
-            InteractionResultProvider interactionProvider,
-            String expectedBranch) throws IOException {
+            InteractionResultProvider interactionProvider) throws IOException {
         // Fix models.models and uuid.uuid in the BranchAwareVirtualModel layout
         // (.vitruvius/vsum/<branch>/) so the VSUM can find its model resources.
-        // Returns the branch name that was fixed (used to init the scratch git repo).
-        String activeBranch = fixBranchAwareVsumData(vsumFolder, expectedBranch);
-
-        // VsumFileSystemLayout calls Git.open(vsumFolder) during construction to resolve the
-        // current branch name. The temp dir extracted from a git commit is a plain directory
-        // with no .git. We initialise a minimal git repo with one commit so the open succeeds.
-        // Use the same branch name that was found in the VSUM data so VsumFileSystemLayout
-        // resolves the correct .vitruvius/vsum/<branch>/models.models.
-        if (!Files.isDirectory(vsumFolder.resolve(".git"))) {
-            String initBranch = activeBranch != null ? activeBranch : "main";
-            try (Git tempGit = Git.init()
-                    .setDirectory(vsumFolder.toFile())
-                    .setInitialBranch(initBranch)
-                    .call()) {
-                tempGit.add().addFilepattern(".").call();
-                tempGit.commit()
-                        .setMessage("merge-engine-init")
-                        .setAllowEmpty(true)
-                        .setAuthor("vitruvius-merge", "merge@vitruvius")
-                        .call();
-            } catch (org.eclipse.jgit.api.errors.GitAPIException e) {
-                throw new IOException(
-                        "failed to init scratch git repo in " + vsumFolder + ": " + e.getMessage(), e);
-            }
-        }
+        relocateAllVsumData(vsumFolder);
 
         VirtualModelBuilder builder = new VirtualModelBuilder()
                 .withStorageFolder(vsumFolder)
@@ -126,63 +185,58 @@ public class GitStateLoader {
 
     /**
      * Fixes the per-branch VSUM data files in {@code .vitruvius/vsum/BRANCH/} so that
-     * absolute URIs from the original temp directory are rewritten to reference the
-     * actual {@code vsumFolder}.
-     *
-     * <p>VsumFileSystemLayout stores VSUM data in {@code .vitruvius/vsum/BRANCH/} where
-     * BRANCH is the current git branch name. This method fixes the URIs in all found
-     * branch directories and returns the name of the preferred branch ("main" if present,
-     * otherwise the first found) so the caller can initialise the scratch git repo on
-     * the matching branch.
-     *
-     * @return the branch name whose data was fixed, or {@code null} if no branch dirs found
+     * absolute URIs from the original directory are rewritten to reference the
+     * actual {@code vsumFolder}. Branch names may contain {@code /}, so every folder holding a
+     * model list is a branch's data folder.
      */
-    private static String fixBranchAwareVsumData(Path vsumFolder, String expectedBranch) throws IOException {
-        Path vitruviusVsumDir = vsumFolder.resolve(".vitruvius/vsum");
-        if (!Files.isDirectory(vitruviusVsumDir)) return null;
+    private static void relocateAllVsumData(Path vsumFolder) throws IOException {
+        Path vitruviusVsumDir = vsumFolder.resolve(VSUM_DATA_DIR);
+        if (!Files.isDirectory(vitruviusVsumDir)) return;
 
+        List<Path> branchDirs;
+        try (var stream = Files.walk(vitruviusVsumDir)) {
+            branchDirs = stream.filter(dir -> Files.isRegularFile(dir.resolve(MODELS_FILE))).toList();
+        }
+        for (Path branchDir : branchDirs) {
+            relocateVsumData(branchDir, vsumFolder);
+        }
+    }
+
+    /**
+     * Installs the VSUM data (model list, UUIDs, correspondences) of the VSUM loaded from
+     * {@code vsumFolder} as the VSUM data of {@code branch} in {@code repoRoot}, so that the models
+     * copied from {@code vsumFolder} are loaded with the UUIDs and correspondences that belong to
+     * them.
+     *
+     * @param vsumFolder a folder prepared by {@link #checkoutStateAtCommit}
+     * @return the repository-relative paths of the written files
+     */
+    public static List<String> installVsumData(Path vsumFolder, Path repoRoot, String branch) throws IOException {
+        String vsumBranch;
+        try (Git git = Git.open(vsumFolder.toFile())) {
+            vsumBranch = git.getRepository().getBranch();
+        }
+        Path source = vsumFolder.resolve(VSUM_DATA_DIR).resolve(vsumBranch);
+        Path target = repoRoot.resolve(VSUM_DATA_DIR).resolve(branch);
+        Files.createDirectories(target);
+        List<String> written = new java.util.ArrayList<>();
+        for (String fileName : List.of(MODELS_FILE, UUID_FILE, CORRESPONDENCE_FILE)) {
+            Path file = source.resolve(fileName);
+            if (!Files.exists(file)) continue;
+            Files.copy(file, target.resolve(fileName), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            written.add(repoRoot.relativize(target.resolve(fileName)).toString().replace('\\', '/'));
+        }
+        relocateVsumData(target, repoRoot);
+        return written;
+    }
+
+    /** Rewrites the URIs in a branch's VSUM data so they reference the models in {@code folder}. */
+    private static void relocateVsumData(Path branchDir, Path folder) throws IOException {
         String folderUri = org.eclipse.emf.common.util.URI.createFileURI(
-                vsumFolder.toAbsolutePath().toString()).toString();
-
-        String matchedBranch = null;
-        String fallbackBranch = null;
-        // Already-merged feature branches never get their .vitruvius/vsum/<branch>/ dir
-        // pruned, so a single checked-out commit can contain several such dirs at once, each
-        // possibly at a different state. Without an expectedBranch (e.g. loading the base VSUM
-        // for a bidirectional pre-check), Files.list()'s unspecified ordering could pick any of
-        // them -- prefer "main" deterministically: it's conceptually the state before any
-        // feature branch diverged, so it's the right fallback whenever the caller doesn't know
-        // which branch it actually wants.
-        String preferredFallback = null;
-        List<Path> branchDirList = new java.util.ArrayList<>();
-        try (var stream = Files.list(vitruviusVsumDir)) {
-            stream.filter(Files::isDirectory).forEach(branchDirList::add);
-        }
-
-        for (Path branchDir : branchDirList) {
-            String branchName = branchDir.getFileName().toString();
-            fixModelsFile(branchDir.resolve("models.models"), vsumFolder, folderUri);
-            fixUuidFile(branchDir.resolve("uuid.uuid"), folderUri);
-            fixCorrespondenceFile(branchDir.resolve("correspondences.correspondence"), folderUri);
-            if (expectedBranch != null && expectedBranch.equals(branchName)) {
-                matchedBranch = branchName;
-            }
-            if ("main".equals(branchName)) {
-                preferredFallback = branchName;
-            }
-            if (fallbackBranch == null) {
-                fallbackBranch = branchName;
-            }
-        }
-        String chosen = matchedBranch != null ? matchedBranch
-                : preferredFallback != null ? preferredFallback : fallbackBranch;
-        if (expectedBranch != null && matchedBranch == null) {
-            LOGGER.warn("Expected VSUM branch dir '{}' not found among {} - falling back to '{}'", expectedBranch, branchDirList, chosen);
-        }
-        if (chosen != null) {
-            LOGGER.info("Fixed VSUM data in {} branch dir(s), selected branch: {}", branchDirList.size(), chosen);
-        }
-        return chosen;
+                folder.toAbsolutePath().toString()).toString();
+        fixModelsFile(branchDir.resolve(MODELS_FILE), folder, folderUri);
+        fixUuidFile(branchDir.resolve(UUID_FILE), folderUri);
+        fixCorrespondenceFile(branchDir.resolve(CORRESPONDENCE_FILE), folderUri);
     }
 
     /**
@@ -285,6 +339,25 @@ public class GitStateLoader {
             LOGGER.info("Merge base between {} and {} is {}",
                     commit1.substring(0, 7), commit2.substring(0, 7), baseSha.substring(0, 7));
             return baseSha;
+        }
+    }
+
+    /**
+     * Returns the commits reachable from {@code tipSha} but not from {@code baseSha}, parents
+     * before their children.
+     */
+    public List<String> commitsBetween(String baseSha, String tipSha) throws IOException {
+        try (Git git = Git.open(repoRoot.toFile());
+             RevWalk walk = new RevWalk(git.getRepository())) {
+            walk.sort(RevSort.TOPO, true);
+            walk.sort(RevSort.REVERSE, true);
+            walk.markStart(walk.parseCommit(ObjectId.fromString(tipSha)));
+            walk.markUninteresting(walk.parseCommit(ObjectId.fromString(baseSha)));
+            List<String> commits = new java.util.ArrayList<>();
+            for (RevCommit commit : walk) {
+                commits.add(commit.getName());
+            }
+            return commits;
         }
     }
 

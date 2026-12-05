@@ -4,27 +4,30 @@ This repository is the replication package for the paper
 
 > *Authors: Razieh Dehghani, Fabian Eger, Jan Leber. * **Merging Models that Keep Each Other Consistent: A Conflict Classification and a Scenario-Based Evaluation on SysML and CAD Models.** Submitted to ECMFA 2027 (Journal of Object Technology).
 
-It contains a scenario-based case study that evaluates a Git-based branching and semantic merging extension of the
-[Vitruvius](https://vitruv.tools) framework on a SysML/CAD virtual single underlying model (V-SUM).
-The 14 merge scenarios are executable JUnit tests; their descriptions and conflict classification are in
-[`documents/cases.md`](documents/cases.md).
+It contains a benchmark of 14 executable merge scenarios on a SysML/CAD virtual single underlying model (V-SUM) of the
+[Vitruvius](https://vitruv.tools) framework, derived from a real-world vehicle development project. The scenarios,
+their conflict classification and their expected results are described in [`documents/cases.md`](documents/cases.md).
+The repository also contains the study on post-merge checks with language models (`llm-study/`).
 
-The branching tool under study implements the replay-based merge described in
+The scenarios are executed against an implementation of the replay-based merge described in
 
-> **Replay-Based Merge for Delta-Based Consistency Management in Multi-Model Development.** Manuscript under review, 2026.
+> R. Dehghani, A. Lange, M. Armbruster, L. Nguyen Phuong, T. A. Voelk, B. Jutz, M. Boss, A. Albers, T. Düser, R. Reussner, A. Koziolek.
+> **Replay-Based Merge for Delta-Based Consistency Management in Multi-Model Development.** arXiv:2611.37238, 2026.
+> <https://arxiv.org/abs/2611.37238>
 
-This case study uses and evaluates that work; it does not propose a merge approach of its own.
-The tool has not been merged into the Vitruvius main repository yet, so the evaluated version is included in
-`Vitruv-Branching-Tool/` (see below).
+The implementation in `Vitruv-Branching-Tool/` extends the implementation published with that work
+(<https://anonymous.4open.science/r/replay-merge-multi-model-AA88/>). This case study does not propose a merge approach
+of its own; it provides scenarios with expected results against which merge support for consistency-preserving
+environments can be evaluated.
 
 ## Contents
 
 | Path | Content |
 |------|---------|
-| `case-study/` | The case study: metamodels, consistency preservation rules (Reactions), V-SUM setup and scenario tests |
-| `Vitruv-Branching-Tool/` | Vitruv 3.2.4-SNAPSHOT including the branching tool under study, **with** the patches below applied |
-| `tool-patches/` | The individual changes made to the branching tool during the study, as plain diffs against the original tool version |
+| `case-study/` | Metamodels, consistency preservation rules (Reactions), V-SUM setup and the scenario tests |
+| `Vitruv-Branching-Tool/` | Vitruv 3.2.4-SNAPSHOT with the replay-based merge used in the study (`Vitruv`, `Vitruv-Change`) |
 | `documents/cases.md` | Description and classification of all scenarios |
+| `llm-study/` | Post-merge checks with language models: prompts, scripts, anonymised answers and scores (see its README) |
 
 ## Anonymisation
 
@@ -39,94 +42,64 @@ so the following was masked before release; the scenario logic is unchanged:
 
 The original STEP files are not included; `step_parser.py` is provided to show how the JSON files were produced.
 
-## Important Note on the Tool Patches
-
-The branching tool was developed independently of this case study. While implementing the scenarios, several defects were found.
-The patches in `tool-patches/` were written to locate the defects and make the scenarios executable.
-They have **not** been validated by the tool developers and are meant to document *where* the defects are, not as verified fixes.
-To run the scenarios against the original tool, reverse-apply the `*-fix-Vitruv-*` patches (`git apply -R`).
-The scenario tests themselves and their expected outcomes were written and checked manually.
-
 ## Expected Results
 
-Running `./mvnw clean verify -U` in `case-study/` (JDK 17) executes 16 reaction tests and the 14 scenario tests.
+Running `./mvnw clean verify -U` in `case-study/` (JDK 17) executes 16 tests of the consistency preservation rules and
+the 14 scenario tests. Scenario IDs: A*n* = `CaseActivityDiagramTest.scenario`*n* (Case 1 in `documents/cases.md`),
+B*n* = `CaseGenerationChangesTest.scenario`*n* (Case 2).
 
-| Tool version | Scenarios handled as expected | Failing scenarios |
+12 of the 14 scenarios are handled as expected. Two scenarios are merged with `SUCCESS` although the oracle expects
+the merge to report a conflict:
+
+| Scenario | Conflict | Observed |
 |---|---|---|
-| Patched (as included in this repository) | 12 / 14 | A6 (`CaseActivityDiagramTest.scenario6`), B5 (`CaseGenerationChangesTest.scenario5`): indirect conflicts reported as `SUCCESS` |
-| Original (patches `02`-`04` and `06`-`10` reverse-applied) | 2 / 14 | all except B1 and B4; A2-A6 fail as a consequence of A1 (chained scenarios) |
+| A6 (`CaseActivityDiagramTest.scenario6`) | Original–consequential conflict: a block deleted by a CPR is still referenced by a changed action | merged with `SUCCESS` |
+| B7 (`CaseGenerationChangesTest.scenario7`) | Consequential–consequential conflict located in the correspondence model | merged with `SUCCESS` |
 
-Scenario IDs: A*n* = `CaseActivityDiagramTest.scenario`*n* (Case 1 in `documents/cases.md`),
-B*n* = `CaseGenerationChangesTest.scenario`*n* (Case 2). The Maven build reports test failures for the failing scenarios;
-this is the expected outcome, not a build problem.
-
-To run against the original tool:
-
-```sh
-for p in $(ls tool-patches/*.diff | grep -v -e '/01-' -e '/05-' | sort -r); do git apply -R "$p"; done
-```
+Maven therefore reports two test failures; this is the expected outcome. The semantic scenarios A4, B3 and B6 pass,
+because their expected merge result is conflict-free; the duplicates they create are not detected by a structural
+merge (see `llm-study/` for post-merge checks).
 
 ## How to Build and Run
 
-This chapter shows how to build and run the case study.
-
 ### Prerequisites
-
-To install the custom Vitruv version, its prerequisites need to be met:
 
 - JDK 17 (newer JDKs may fail with `release version 17 not supported`)
 - Maven 3.9 or later
 - Git
 
-### Install Vitruv
-
-To install Vitruv, run:
+### Install the Merge Implementation
 
 ```sh
-cd Vitruv-Branching-Tool/Vitruv/
-./mvnw clean install -DskipTests
+cd Vitruv-Branching-Tool/Vitruv-Change/ && ./mvnw clean install -DskipTests
+cd ../Vitruv/                            && ./mvnw clean install -DskipTests
 ```
 
 ### Run the Case Study
-
-To run the case study, run:
 
 ```sh
 cd case-study/
 ./mvnw clean verify -U
 ```
 
-### Maven Build Stability Issues
+### Build Troubleshooting
 
-The Maven build process has proven to be very unstable during the development of this project.
-When building or re-building the project, there were frequent failures to resolve certain dependencies, often those from the auto-generated code related to the Ecore models, for example:
+If the build reports unresolved generated classes, for example
 
 ```java
-[ERROR] ClassName.method:XY » Unresolved compilation problems: 
+[ERROR] ClassName.method:XY » Unresolved compilation problems:
         cad cannot be resolved to a variable
         sysml cannot be resolved to a variable
 ```
 
-To avoid these problems, it is advised to use the above commands to build the project, especially the `-U` parameter for `mvn clean verify`.
-This forces Maven to re-download all dependencies, avoiding cached dependencies interfering with the build process and ensuring a working build.
-
-Should dependency resolution errors occur, it is strongly advised to delete all cached dependencies.
-To do this, run (command for Unix-like systems):
-
-```sh
-cd ~/.m2/
-rm -rf repository
-```
-
-This deletes all downloaded and locally installed dependencies and artifacts, allowing a clean re-install of the project. 
-Note that this also deletes the Vitruv artifact, so a re-build of the custom Vitruv version is necessary.
-After re-building Vitruv, the case study can be run using the above command.
+rebuild with `-U` as above, which forces Maven to update its dependencies. If the problem persists, remove the
+`tools/vitruv` artifacts from your local Maven repository (`~/.m2/repository/tools/vitruv`) and install the merge
+implementation again.
 
 ## Project Structure
 
-This project consists of two sub-projects: The actual case study (`case-study`) and a modified version of Vitruv 3.2.4-SNAPSHOT (`Vitruv-Branching-Tool`) with some minor bug fixes.
-
-Additional documents can be found in the `documents/` directory. These include the precise descriptions for the cases and scenarios (`cases.md`).
+The repository consists of the case study (`case-study/`), the merge implementation it is executed against
+(`Vitruv-Branching-Tool/`), the scenario descriptions (`documents/`) and the language-model study (`llm-study/`).
 
 ### Case Study
 
@@ -143,18 +116,16 @@ In this directory:
 - `util/base/` contains a base class and user interactor for the unit tests, and
 - `util/parser/` contains parsers for both types of model documents.
 
-### Modified Vitruv Version
+### Merge Implementation
 
-The used Vitruv version which introduces the branching tool (`3.2.4-SNAPSHOT`) was developed outside of this case study.
-
-During the implementation of the cases, some issues with the branching tool appeared.
-This resulted in changes to the source code of the used Vitruv version.
-To allow the individual changes to be traced and the project to be built, the Vitruv version with changes is included in this project.
-
-The tool changes could not be validated in the scope of this case study, so for now they only serve two purposes: To show the sources of the encountered errors and to aid in the fixing of them by proposing possible fixes.
-Future work building on the modified tool will need to keep this in mind.
-
-The individual changes made to the branching tool are available as plain diffs in `tool-patches/` (files named `*-fix-Vitruv-*`).
+`Vitruv-Branching-Tool/` contains Vitruv 3.2.4-SNAPSHOT with Git-based branching and the replay-based merge. It
+extends the implementation published with the replay-based merge
+(<https://anonymous.4open.science/r/replay-merge-multi-model-AA88/>). Each commit stores the models, the
+correspondences, the element identifiers and a log of the original changes. A merge detects conflicts between the
+original changes of both branches by element UUID and feature, including conflicts on references, and blocks the merge
+until they are resolved with a resolution provider; it then replays the original changes of the source branch on the
+target branch through the consistency preservation rules, so that consequential changes are regenerated. Merges with
+unresolved indirect conflicts are blocked as well. Fast-forward merges also commit the V-SUM data.
 
 ## V-SUM Setup
 
@@ -340,59 +311,3 @@ Then, each branch applies the changes of its respective stakeholder to the V-SUM
 Finally, the two branches are merged together (the first one into the second one).
 Should conflicts occur, the resolution is also applied in the second branch.
 In the activity diagram case, the result of the second branch is also merged onto the "main" branch with a fast-forward merge.
-
-
-## Findings
-
-This chapter shows what the case study has found out about the branching tool.
-
-### Branching Tool Issues
-
-During the original study, an intermediate version of the scenario implementations (partly with mocked results of preceding scenarios) was assessed. In that assessment, 6 of the 14 scenarios ran without problems, while 8 initially could not be completed (1.1, 1.3, 1.5, 1.6, 2.2, 2.5, 2.7, 2.8). With the final, unmocked scenario implementations in this repository, the original tool handles only 2 of 14 scenarios as expected (see *Expected Results* above).
-
-In the process of fixing those scenarios, it became apparent that the branching tool is not able to perform the given scenarios without issues, which leads to the failures of some of the test methods.
-The problem sources have been discovered through a trial-and-error debugging process.
-Since those changes could not be evaluated in the scope of this project, the list of issues does not contain precise error sources, but rather broader regions of where the actual error lies.
-
-Through this process, the following regions of error could be identified:
-
-- **EReference conflict detection and management**: The branching tool is not able to detect delete-modify and modify-modify conflicts on references to other model elements (Ecore *EReference*s).
-This detection step could quickly be added to the tool with minor modifications.
-Still, actual conflicts on EReferences are not able to be resolved correctly.
-This affects scenarios 1.1, 1.5, 2.8.
-- **Indirect conflict management**: Indirect conflicts are not able to be resolved correctly, as original changes always override consequential changes.
-At least in some cases, the tool also only warns about indirect conflicts while returning the *SUCCESS* merge result, despite there being a conflict.
-This affects scenarios 1.6, 2.2, 2.5.
-- **Fast-forward merges don't commit metadata**: Merges that return the *FAST_FORWARD* merge result do not commit the V-SUM metadata, leading to it being deleted when switching to a different branch.
-This affects scenarios 1.1, 1.3.
-- **Element resolution failures**: Various errors occurred when trying to reference elements in the engine replay, since the position-based element resolution was sometimes not able to find the right element or an element at all.
-This was especially a problem when trying to delete elements from the V-SUM, since the wrong element or a *null* entry was tried to be deleted.
-The missing EReference handling did also lead to element resolution failures.
-This affects scenarios 1.5, 2.7, 2.8.
-
-Furthermore, some minor inconveniences were found while working with the tool that are not direct issues of the tool, but should still be addressed in future:
-
-- **Misleading `createBranch()` syntax**: The branch creation method takes in two arguments: The new branch name and the name of the source branch which the new branch should be based on.
-This suggests that the V-SUM must not necessarily be checked out on the source branch, since this can be freely chosen.
-If this is not the case, the new branch cannot be created correctly since the tool tries using the currently checked out branch - and not the given method parameter - as the source branch for the new branch.
-The easy fix for this is simply checking out to the desired source branch before creating the new branch.
-However, for usability reasons this should be changed by either performing a branch switch in the branch creation method or by removing the second parameter from the method.
-- **EClass name collisions in the EPackage registry**: In this project, the Eclipse *uml2* framework was used to parse the SysML model.
-This uses the same global *EPackage* registry as the Ecore framework to register its UML types.
-When the `ChangeDtoDeserializer.resolveEClass()` method now tries to resolve the *EClass* of a model object from the V-SUM, it does so only by name, leading to the registered UML classes being found instead of the correct Ecore elements.
-This can be solved by removing the UML classes from the registry before performing actions on the V-SUM.
-Should this registry be needed in a future project, the affected method must be rewritten to use unique class identifiers instead of only the class name.
-
-### Limitations
-
-Due to the real-life context limitation of a case study, the scenarios had to be as realistic as possible.
-It was not able to include all combinations of conflict types, origins and detection strategies in this study, since for some of these combinations no plausible scenarios could be found.
-
-The found issues for the branching tool are not exhaustive, so there may be further issues in parts of the tool that have not been discovered.
-Furthermore, the changes to the branching tool done in this project have been done without extensive knowledge of the tool and are therefore not to be seen as direct fixes to the tool, as they only prevent the error symptoms from showing.
-
-### Conclusion
-
-The study shows that the branching tool is not yet ready to be built into the Vitruvius framework as several issues still need to be addressed.
-Those issues prevent working with the branching tool in a productive manner since they can be experienced in many common situations.
-Further testing and error fixing needs to be done in order to be able to safely add the branching tool into Vitruvius.

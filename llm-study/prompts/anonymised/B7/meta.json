@@ -1,6 +1,6 @@
 {
  "case": "B7",
- "export": "exports/anonymised/B7/merge2",
+ "export": "exports/anonymised/B7/merge1",
  "status": "SUCCESS",
  "touched": [
   "P0003_ASM",

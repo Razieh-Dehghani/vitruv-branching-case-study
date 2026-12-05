@@ -15,7 +15,7 @@ The models only **detect and explain**; they never choose a side or resolve a co
 | `render.py` | Turns the exported merge states into prompts with opaque element aliases |
 | `baseline.py` | Deterministic baseline (requirement R6: same type, similar name, created on both branches) |
 | `run.py` | Sends the prompts to an OpenAI-compatible endpoint (KIT KI-Toolbox) and stores the raw answers |
-| `defects.json` | Residual merge defects of the prototype (A6, B5), added after the first run; see Metrics |
+| `unreported_conflicts.json` | Conflicts that the merge accepts without reporting them (A6, B7); see Metrics |
 | `score.py` | Scores the answers and writes `scores.csv` and an aggregate-only `summary.json` |
 
 ## Conditions
@@ -38,7 +38,7 @@ cd case-study
 The export is inactive without `-DmergeExport.dir`. It writes, per scenario and per non-fast-forward merge,
 `exports/<dataset>/<scenario>/merge<k>/` with `meta.properties` and `states/{base,source,target,merged}/`: the
 merge base and both branch heads directly before the merge, and the working tree directly after it. The test
-outcome (12/14 with the patched tool) is not affected. `render.py` uses the first merge of each scenario that
+outcome (12 of 14 scenarios handled as expected) is not affected. `render.py` uses the first merge of each scenario that
 returned `SUCCESS`, i.e. the state the tool hands to the engineers.
 
 Origin marks in C1/C2 are derived as follows: every element-level difference between the merge base and a branch
@@ -109,9 +109,9 @@ parts) measure them. Also reported: unparseable answers, aliases that do not exi
 whether the CPR involvement of B6 is recognised, and in how many of the sampled runs each positive case is
 detected (all of them = pass^k).
 
-**Residual merge defects** (`defects.json`, added after the first run): in A6 and B5 the prototype returns
-`SUCCESS` although the merged state is wrong. A finding that names elements of every group of such a defect is
-counted as `residual_defect` and not as a false alarm. The element sets come from the scenario definitions.
+**Unreported conflicts** (`unreported_conflicts.json`): in A6 and B7 the merge returns `SUCCESS` although the
+scenario expects a reported conflict. A finding that names elements of every group of such a conflict is counted as
+`unreported_conflict` and not as a false alarm. The element sets come from the scenario definitions.
 `results/<dataset>/unmatched_rep0.csv` lists every unmatched rep-0 finding with an automatic category and an
 empty `manual_category` column for manual coding. It contains element names: do not share it for the original
 data. An empty JSON object (`{}`) counts as "no findings".

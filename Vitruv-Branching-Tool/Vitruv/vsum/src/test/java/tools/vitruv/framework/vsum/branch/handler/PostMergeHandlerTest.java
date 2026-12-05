@@ -10,7 +10,6 @@ import tools.vitruv.change.correspondence.view.EditableCorrespondenceModelView;
 import tools.vitruv.framework.vsum.branch.data.ValidationResult;
 import tools.vitruv.framework.vsum.internal.InternalVirtualModel;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -22,8 +21,7 @@ import static org.mockito.Mockito.*;
  * Unit tests for {@link PostMergeHandler}.
  *
  * <p>Tests cover null-parameter rejection, the validation flow with a mocked
- * {@link InternalVirtualModel}, the conditional {@code reload()} call, and the
- * filesystem VSUM copy that propagates source-branch state to the target branch.
+ * {@link InternalVirtualModel}, and the conditional {@code reload()} call.
  */
 @SuppressWarnings("unchecked")
 class PostMergeHandlerTest {
@@ -32,14 +30,16 @@ class PostMergeHandlerTest {
     Path repoRoot;
 
     private static final String SOURCE_BRANCH = "feature-x";
-    private static final String TARGET_BRANCH = "main";
+    private static final String TARGET_BRANCH = "master";
+
+    private String headCommit;
 
     @BeforeEach
     void initGitRepository() throws Exception {
-        try (var git = Git.init().setDirectory(repoRoot.toFile()).setInitialBranch("master").call()) {
+        try (var git = Git.init().setDirectory(repoRoot.toFile()).setInitialBranch(TARGET_BRANCH).call()) {
             Files.writeString(repoRoot.resolve("init.txt"), "initial");
             git.add().addFilepattern("init.txt").call();
-            git.commit().setMessage("Initial commit").setAllowEmpty(false).call();
+            headCommit = git.commit().setMessage("Initial commit").setAllowEmpty(false).call().getName();
         }
     }
 
@@ -62,31 +62,7 @@ class PostMergeHandlerTest {
     void performPostMergeThrowsWhenSourceBranchIsNull() {
         var handler = new PostMergeHandler(validMockVsum(), repoRoot);
         assertThrows(NullPointerException.class,
-                () -> handler.performPostMerge(null, TARGET_BRANCH));
-    }
-
-    @Test
-    @DisplayName("performPostMerge throws NullPointerException when targetBranch is null")
-    void performPostMergeThrowsWhenTargetBranchIsNull() {
-        var handler = new PostMergeHandler(validMockVsum(), repoRoot);
-        assertThrows(NullPointerException.class,
-                () -> handler.performPostMerge(SOURCE_BRANCH, null));
-    }
-
-    @Test
-    @DisplayName("copyVsumFromSourceBranch throws NullPointerException when sourceBranch is null")
-    void copyVsumThrowsWhenSourceBranchIsNull() {
-        var handler = new PostMergeHandler(validMockVsum(), repoRoot);
-        assertThrows(NullPointerException.class,
-                () -> handler.copyVsumFromSourceBranch(null, TARGET_BRANCH));
-    }
-
-    @Test
-    @DisplayName("copyVsumFromSourceBranch throws NullPointerException when targetBranch is null")
-    void copyVsumThrowsWhenTargetBranchIsNull() {
-        var handler = new PostMergeHandler(validMockVsum(), repoRoot);
-        assertThrows(NullPointerException.class,
-                () -> handler.copyVsumFromSourceBranch(SOURCE_BRANCH, null));
+                () -> handler.performPostMerge(headCommit, null, TARGET_BRANCH));
     }
 
     @Test
@@ -120,9 +96,23 @@ class PostMergeHandlerTest {
         var mockVsum = validMockVsum();
         var handler = new PostMergeHandler(mockVsum, repoRoot);
 
-        ValidationResult result = handler.performPostMerge(SOURCE_BRANCH, TARGET_BRANCH);
+        ValidationResult result = handler.performPostMerge(headCommit, SOURCE_BRANCH, TARGET_BRANCH);
 
         assertTrue(result.isValid());
+        verify(mockVsum, times(1)).reload();
+    }
+
+    @Test
+    @DisplayName("performPostMerge warns and still reloads when the V-SUM data cannot be updated")
+    void performPostMergeWarnsWhenVsumDataCannotBeUpdated() {
+        var mockVsum = validMockVsum();
+        var handler = new PostMergeHandler(mockVsum, repoRoot);
+
+        ValidationResult result = handler.performPostMerge("no-such-commit", SOURCE_BRANCH, TARGET_BRANCH);
+
+        assertTrue(result.isValid());
+        assertTrue(result.getWarnings().stream().anyMatch(warning -> warning.contains("could not be updated")),
+                "expected a warning about the V-SUM data, got " + result.getWarnings());
         verify(mockVsum, times(1)).reload();
     }
 
@@ -135,45 +125,10 @@ class PostMergeHandlerTest {
         when(mockVsum.getUuidResolver()).thenReturn(null);
 
         var handler = new PostMergeHandler(mockVsum, repoRoot);
-        ValidationResult result = handler.performPostMerge(SOURCE_BRANCH, TARGET_BRANCH);
+        ValidationResult result = handler.performPostMerge(headCommit, SOURCE_BRANCH, TARGET_BRANCH);
 
         assertFalse(result.isValid());
         verify(mockVsum, never()).reload();
-    }
-
-    @Test
-    @DisplayName("copyVsumFromSourceBranch copies files from source to target VSUM directory")
-    void copyVsumCopiesFilesFromSourceToTarget() throws IOException {
-        Path vsumRoot = repoRoot.resolve(".vitruvius/vsum");
-        Path sourceVsum = vsumRoot.resolve(SOURCE_BRANCH);
-        Files.createDirectories(sourceVsum);
-        Files.writeString(sourceVsum.resolve("model.xmi"), "<model/>");
-
-        var handler = new PostMergeHandler(validMockVsum(), repoRoot);
-        handler.copyVsumFromSourceBranch(SOURCE_BRANCH, TARGET_BRANCH);
-
-        assertTrue(Files.exists(vsumRoot.resolve(TARGET_BRANCH).resolve("model.xmi")),
-                "VSUM file must be copied to the target branch directory");
-    }
-
-    @Test
-    @DisplayName("copyVsumFromSourceBranch replaces stale target state with the source state")
-    void copyVsumReplacesStaleTargetState() throws IOException {
-        Path vsumRoot = repoRoot.resolve(".vitruvius/vsum");
-        Path sourceVsum = vsumRoot.resolve(SOURCE_BRANCH);
-        Path targetVsum = vsumRoot.resolve(TARGET_BRANCH);
-        Files.createDirectories(sourceVsum);
-        Files.createDirectories(targetVsum);
-        Files.writeString(sourceVsum.resolve("new.xmi"), "<new/>");
-        Files.writeString(targetVsum.resolve("stale.xmi"), "<stale/>");
-
-        var handler = new PostMergeHandler(validMockVsum(), repoRoot);
-        handler.copyVsumFromSourceBranch(SOURCE_BRANCH, TARGET_BRANCH);
-
-        assertTrue(Files.exists(vsumRoot.resolve(TARGET_BRANCH).resolve("new.xmi")),
-                "new source file must appear in the target directory");
-        assertFalse(Files.exists(vsumRoot.resolve(TARGET_BRANCH).resolve("stale.xmi")),
-                "stale target file must be removed before the copy");
     }
 
     private static InternalVirtualModel validMockVsum() {

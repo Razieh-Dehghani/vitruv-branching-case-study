@@ -14,7 +14,6 @@ import org.eclipse.jgit.revwalk.filter.RevFilter;
 import org.eclipse.jgit.treewalk.TreeWalk;
 import tools.vitruv.framework.vsum.branch.data.*;
 import tools.vitruv.framework.vsum.branch.exception.BranchOperationException;
-import tools.vitruv.framework.vsum.branch.handler.PostMergeHandler;
 import tools.vitruv.framework.vsum.branch.merge.*;
 import tools.vitruv.framework.vsum.branch.util.MergeResultFile;
 import tools.vitruv.framework.vsum.branch.util.MergeTriggerFile;
@@ -49,6 +48,7 @@ public class MergeManager {
 
   private final Path repoRoot;
   private final MergeTriggerFile mergeTriggerFile;
+  private final CommittedVsumState committedVsumState;
   private boolean restMode = false;
 
   /**
@@ -57,14 +57,6 @@ public class MergeManager {
    * {@link #setPostMergeReload(Runnable)} when running inside the REST server.
    */
   private Runnable postMergeReload = () -> {};
-
-  /**
-   * Optional handler that copies the source branch V-SUM state into the target branch
-   * before the reload, so the target V-SUM knows about resources introduced on the source
-   * branch. Null in CLI mode (the watcher handles this); set via
-   * {@link #setPostMergeHandler(PostMergeHandler)} in REST mode.
-   */
-  private PostMergeHandler postMergeHandler;
 
   /**
    * Optional merge engine for steps 5-9 of the replay pipeline. {@code null} means only
@@ -97,6 +89,7 @@ public class MergeManager {
     checkArgument(Files.isDirectory(repoRoot.resolve(".git")),
         "No Git repository found at: %s", repoRoot);
     this.mergeTriggerFile = new MergeTriggerFile(repoRoot);
+    this.committedVsumState = new CommittedVsumState(repoRoot);
   }
 
   /**
@@ -116,18 +109,6 @@ public class MergeManager {
    */
   public void setPostMergeReload(Runnable callback) {
     this.postMergeReload = checkNotNull(callback, "postMergeReload callback must not be null");
-  }
-
-  /**
-   * Sets the handler used to copy the source branch V-SUM state into the target branch
-   * before the post-merge reload. Required in REST mode so that resources introduced
-   * on the source branch (and unknown to the target branch V-SUM) become visible after
-   * the merge. Only called for conflict-free merges (SUCCESS and FAST_FORWARD).
-   *
-   * @param handler the post-merge handler, must not be null.
-   */
-  public void setPostMergeHandler(PostMergeHandler handler) {
-    this.postMergeHandler = checkNotNull(handler, "postMergeHandler must not be null");
   }
 
   /**
@@ -263,28 +244,10 @@ public class MergeManager {
           String sha = sourceRef.getObjectId().getName();
           LOGGER.info("Fast-forward merge completed, new HEAD: {}", sha.substring(0, 7));
           ModelMergeResult ff = ModelMergeResult.fastForward(sourceBranch, targetBranch, sha);
+          committedVsumState.commit(git, sourceRef.getObjectId(), sourceBranch, targetBranch);
           markAsMerged(git, sourceBranch);
           copyChangelogsFromSourceToTarget(git, sourceBranch, targetBranch);
           writeMergeTrigger(ff, sourceBranch, targetBranch);
-          if (postMergeHandler != null) {
-            postMergeHandler.copyVsumFromSourceBranch(sourceBranch, targetBranch);
-          } else {
-            // A fast-forward is a plain Git ref move: the target branch's own
-            // .vitruvius/vsum/<targetBranch>/ directory is never touched by it and can be
-            // arbitrarily stale relative to the model content the fast-forward just brought
-            // into the working tree (nothing wrote to it while another branch was checked
-            // out). Without this, the postMergeReload below fails with an unresolvable
-            // HierarchicalId. Only needed when no postMergeHandler already does this.
-            PostMergeHandler.copyVsumFromSourceBranch(repoRoot, sourceBranch, targetBranch);
-          }
-          // The copy above only touches the working tree. Left uncommitted, it is wiped out
-          // by the very next BranchManager#switchBranch's hard-reset (which intentionally
-          // discards uncommitted VSUM-internal writes) -- so the target branch's metadata
-          // silently reverts to whatever its own last commit had (e.g. the branch's initial,
-          // pre-scenario snapshot), even though the working tree looked correct right after
-          // this merge. Commit it, like markAsMerged/copyChangelogsFromSourceToTarget do for
-          // their own working-tree writes.
-          commitVsumMetadataCopy(git, targetBranch);
           postMergeReload.run();
           if (deleteAfterMerge) {
             deleteSourceBranch(git, sourceBranch);
@@ -316,27 +279,6 @@ public class MergeManager {
             git, sourceBranch, targetBranch, sourceRef, repo, deleteAfterMerge);
       }
 
-      // The changelog-level pre-check (runSemanticPreCheck) delegates to
-      // SemanticMergeEngine#mergeBidirectional with direct UUID-based conflict detection
-      // switched off (SemanticConflictDetector already ran its own, separate step 1-4
-      // direct-conflict check beforehand and only delegates to the engine when that found
-      // nothing left unresolved). That separate check can legitimately find nothing while
-      // the engine's own UuidConflictDetector -- run for real inside SemanticMergeEngine#merge
-      // -- still would, e.g. deletions whose UUID could not be resolved at changelog-capture
-      // time, or delete/delete pairs step 1-4 treats as auto-resolvable but that the engine's
-      // replay still needs to route through per-element resolution rather than a whole-file
-      // strategy. Left unchecked, a provider set for exactly this retry falls through to the
-      // coarse JGit fallback below, whose OURS/THEIRS file selection is never reconciled with
-      // the merge-engine-authored VSUM metadata copied alongside it -- leaving the VSUM's UUID
-      // mapping inconsistent with the actual merged model content. Ask the engine directly
-      // before giving up on it.
-      if (conflictResolutionProvider != null && mergeEngine != null
-          && engineDetectsDirectConflicts(repo, sourceRef)) {
-        LOGGER.info("Engine detected direct conflicts missed by the pre-check -- resolving with engine");
-        return resolveWithEngine(
-            git, sourceBranch, targetBranch, sourceRef, repo, deleteAfterMerge);
-      }
-
       // Fallback: provider set with no semantic conflicts (S2, state-based diff rename
       // that bypasses the changelog-based pre-check) or no engine configured at all.
       // The engine cannot handle renames not captured as EChanges; JGit file-level
@@ -360,6 +302,10 @@ public class MergeManager {
 
       ModelMergeResult result;
       if (jgitResult.getMergeStatus() == MergeResult.MergeStatus.MERGED_NOT_COMMITTED) {
+        // Resolving with OURS keeps the target's models, and with them its V-SUM data.
+        if (jgitStrategy != MergeStrategy.OURS) {
+          committedVsumState.stage(git, sourceRef.getObjectId(), sourceBranch, targetBranch);
+        }
         RevCommit mergeCommit = git.commit()
             .setNoVerify(true)
             .setMessage(mergeMessage)
@@ -379,15 +325,6 @@ public class MergeManager {
         markAsMerged(git, sourceBranch);
         copyChangelogsFromSourceToTarget(git, sourceBranch, targetBranch);
         writeMergeTrigger(result, sourceBranch, targetBranch);
-        if (postMergeHandler != null) {
-          postMergeHandler.copyVsumFromSourceBranch(sourceBranch, targetBranch);
-        } else {
-          // Same staleness gap as in the fast-forward path above: this JGit-level merge does
-          // not go through the semantic engine either, so nothing refreshes the target
-          // branch's own .vitruvius/vsum/<targetBranch>/ directory unless a postMergeHandler
-          // is configured to do it.
-          PostMergeHandler.copyVsumFromSourceBranch(repoRoot, sourceBranch, targetBranch);
-        }
         postMergeReload.run();
         if (deleteAfterMerge) {
           deleteSourceBranch(git, sourceBranch);
@@ -404,76 +341,34 @@ public class MergeManager {
   }
 
   /**
-   * Asks the merge engine whether its UUID-based direct conflict detection
-   * ({@link SemanticMergeEngine#hasDirectConflicts}) finds conflicts between HEAD (ours) and
-   * the source branch (theirs), independently of what {@link #runSemanticPreCheck} found.
-   * Returns {@code false} if the check cannot be performed.
-   */
-  private boolean engineDetectsDirectConflicts(Repository repo, Ref sourceRef) {
-    try (RevWalk walk = new RevWalk(repo)) {
-      RevCommit oursCommit = walk.parseCommit(repo.resolve("HEAD"));
-      RevCommit theirsCommit = walk.parseCommit(sourceRef.getObjectId());
-      walk.setRevFilter(RevFilter.MERGE_BASE);
-      walk.markStart(oursCommit);
-      walk.markStart(theirsCommit);
-      RevCommit base = walk.next();
-      if (base == null) {
-        return false;
-      }
-      return mergeEngine.hasDirectConflicts(
-          base.getName(), oursCommit.getName(), theirsCommit.getName());
-    } catch (IOException | GitAPIException | RuntimeException e) {
-      LOGGER.warn("Engine direct conflict check failed: {}", e.getMessage());
-      return false;
-    }
-  }
-
-  /**
    * Runs the semantic conflict pre-check for the proposed merge.
    *
-   * <p>Creates a lightweight {@link SemanticConflictDetector} and compares the semantic
-   * changelogs of both branches. Returns a list of conflict descriptors in the form
-   * {@code "semantic://elementUuid/feature"} for each detected conflict. Returns an empty
-   * list if no conflicts are found or if the check cannot be performed (e.g. no changelogs
-   * exist yet).
-   *
-   * <p>When {@link #mergeEngine} is set, {@link SemanticConflictDetector#analyzeBranches}
-   * delegates steps 5-9 to {@link SemanticMergeEngine#mergeBidirectional}, which resolves
-   * (not just detects) conflicts when the engine carries a {@link ConflictResolutionProvider}.
-   * A provider set on {@link #mergeEngine} for a caller-driven retry (e.g. after this method
-   * already reported conflicts once with no provider, prompting the caller to supply one via
-   * {@link #setConflictResolutionProvider}) would then make this "detection" pass silently
-   * auto-resolve and report zero conflicts -- collapsing {@code !semanticConflicts.isEmpty()}
-   * to {@code false} and routing the merge into the coarse whole-file JGit fallback below
-   * instead of {@link #resolveWithEngine}, even though the engine's own resolved replay
-   * result (with correctly-derived elements and VSUM metadata) is discarded right after.
-   * The whole-file fallback then combines JGit's OURS/THEIRS file selection with a metadata
-   * copy that was never reconciled with it, leaving the VSUM's UUID mapping inconsistent
-   * with the actual merged model content. Always detect with a resolution-provider-free
-   * copy of the engine so this method's result depends only on whether conflicts exist, not
-   * on whatever provider the caller currently has wired in for a later resolution attempt.
+   * <p>Creates a {@link SemanticConflictDetector} and compares the semantic changelogs of
+   * both branches (steps 1–3). When a merge engine is set, the detector also replays the
+   * branches in the same orientation as the merge itself (source onto target), which detects
+   * indirect conflicts. Returns a list of conflict descriptors in the form
+   * {@code "semantic://elementUuid/feature"} for each detected conflict, or an empty list if
+   * no conflicts are found.
    *
    * @param sourceBranch the branch being merged in.
    * @param targetBranch the branch receiving the merge.
    * @return conflict descriptors, or an empty list when the merge may proceed.
+   * @throws BranchOperationException if the check cannot be performed; the merge must not
+   *     proceed unchecked.
    */
-  private List<String> runSemanticPreCheck(String sourceBranch, String targetBranch) {
-    try {
-      SemanticMergeEngine detectionEngine =
-          mergeEngine != null ? mergeEngine.withConflictResolutionProvider(null) : null;
-      SemanticConflictDetector detector = new SemanticConflictDetector(repoRoot, detectionEngine);
-      ReplayResult analysis = detector.analyzeBranches(targetBranch, sourceBranch);
-      if (!analysis.hasConflicts()) {
-        return List.of();
-      }
-      return analysis.getConflicts().stream()
-          .map(c -> "semantic://" + c.getElementUuid() + "/"
-              + (c.getFeature() != null ? c.getFeature() : "lifecycle"))
-          .distinct()
-          .toList();
-    } catch (BranchOperationException e) {
-      return List.of();
-    }
+  private List<String> runSemanticPreCheck(String sourceBranch, String targetBranch)
+      throws BranchOperationException {
+    // The pre-check only detects: an engine that resolves conflicts during replay would hide
+    // them, so the resolution is left to resolveWithEngine().
+    SemanticMergeEngine detectionEngine =
+        mergeEngine == null ? null : mergeEngine.withConflictResolutionProvider(null);
+    SemanticConflictDetector detector = new SemanticConflictDetector(repoRoot, detectionEngine);
+    ReplayResult analysis = detector.analyzeBranches(sourceBranch, targetBranch);
+    return analysis.getConflicts().stream()
+        .map(c -> "semantic://" + c.getElementUuid() + "/"
+            + (c.getFeature() != null ? c.getFeature() : "lifecycle"))
+        .distinct()
+        .toList();
   }
 
   /**
@@ -614,54 +509,6 @@ public class MergeManager {
     } catch (IOException | org.eclipse.jgit.api.errors.GitAPIException e) {
       LOGGER.warn("Failed to mark branch '{}' as MERGED (non-critical): {}",
           sourceBranch, e.getMessage());
-    }
-  }
-
-  /**
-   * Stages and commits {@code .vitruvius/vsum/<targetBranch>/}, whose content
-   * {@link PostMergeHandler#copyVsumFromSourceBranch} (or a caller-supplied equivalent) just
-   * wrote into the working tree after a fast-forward.
-   *
-   * <p>That copy is a plain filesystem write, not a Git operation: left uncommitted, it is
-   * indistinguishable from the "VSUM-internal writes that accumulate in the working tree after
-   * each commit" that {@link BranchManager#switchBranch} intentionally wipes with a hard-reset
-   * before its next checkout. Without committing here, the very next branch switch would
-   * silently revert the target branch's metadata to whatever its own last commit had -- which,
-   * for a branch like {@code main} that mostly receives fast-forwards rather than being
-   * actively committed to, can be far out of date (e.g. its state from before any of the
-   * fast-forwarded branch's changes existed) even though the working tree looked correct
-   * immediately after this merge.
-   *
-   * <p>Non-fatal if the directory does not exist or the commit fails: worst case, the copy is
-   * lost to the next switch exactly as it would have been without this method, which matches
-   * this merge's pre-fix behaviour rather than regressing it.
-   *
-   * @param git          the open Git instance for the current repository.
-   * @param targetBranch the branch whose VSUM metadata directory was just overwritten.
-   */
-  private void commitVsumMetadataCopy(Git git, String targetBranch) {
-    Path vsumDir = repoRoot.resolve(".vitruvius/vsum").resolve(targetBranch);
-    if (!Files.isDirectory(vsumDir)) {
-      return;
-    }
-    try {
-      String relativePath = repoRoot.relativize(vsumDir).toString().replace('\\', '/');
-      git.add().addFilepattern(relativePath).call();
-      // Nothing to commit if the copied content is byte-identical to what was already tracked
-      // (e.g. a fast-forward onto a branch whose own VSUM metadata never diverged from
-      // targetBranch's). git commit would otherwise fail with "nothing to commit".
-      if (git.status().call().isClean()) {
-        return;
-      }
-      git.commit()
-          .setMessage("[vitruvius] Sync VSUM metadata for '" + targetBranch + "' after fast-forward"
-              + "\n\nVitruvius-System: true")
-          .setNoVerify(true)
-          .call();
-      LOGGER.info("Committed VSUM metadata sync for branch '{}'", targetBranch);
-    } catch (org.eclipse.jgit.api.errors.GitAPIException e) {
-      LOGGER.warn("Failed to commit VSUM metadata sync for '{}' (non-critical): {}",
-          targetBranch, e.getMessage());
     }
   }
 
@@ -866,7 +713,9 @@ public class MergeManager {
           logLabel,
           baseSha.substring(0, 7), oursSha.substring(0, 7), theirsSha.substring(0, 7));
 
-      SemanticMergeResult engineResult = engine.merge(baseSha, oursSha, theirsSha, targetBranch, sourceBranch);
+      // Same merge as the semantic pre-check: replays the source onto the target and falls
+      // back to the reverse direction only if that one is free of indirect conflicts.
+      SemanticMergeResult engineResult = engine.mergeBidirectional(baseSha, theirsSha, oursSha);
 
       if (!engineResult.isSuccess()) {
         LOGGER.warn("{} merge could not complete successfully", logLabel);
@@ -882,15 +731,17 @@ public class MergeManager {
             List.of(failureSentinel));
       }
 
-      // Overlay the merged model files onto the working directory.
+      // Overlay the merged model files onto the working directory, together with the merged
+      // VSUM data so the merged models are loaded with their own UUIDs and correspondences.
       // Stage only copied files to avoid committing IDE config or build artefacts.
       // Fall back to staging everything if the engine produced an empty merged state.
-      List<String> copiedFiles = List.of();
+      List<String> copiedFiles = new ArrayList<>();
       Path mergedFolder = engineResult.getMergedStateFolder();
       if (mergedFolder != null && Files.isDirectory(mergedFolder)) {
-        copiedFiles = copyMergedModelFiles(mergedFolder, repoRoot);
-        copyMergedVsumMetadata(mergedFolder, repoRoot);
+        copiedFiles.addAll(copyMergedModelFiles(mergedFolder, repoRoot));
+        copiedFiles.addAll(GitStateLoader.installVsumData(mergedFolder, repoRoot, targetBranch));
       }
+
       PersonIdent ident = new PersonIdent("Vitruvius", "vitruvius@system");
       if (copiedFiles.isEmpty()) {
         git.add().addFilepattern(".").call();
@@ -929,37 +780,6 @@ public class MergeManager {
     }
   }
 
-  private void copyMergedVsumMetadata(Path mergedFolder, Path repoRoot) throws IOException {
-    Path sourceVsumMeta = mergedFolder.resolve(".vitruvius");
-    if (!Files.isDirectory(sourceVsumMeta)) {
-        LOGGER.warn("No .vitruvius metadata found in merged state folder {}", mergedFolder);
-        return;
-    }
-    Path targetVsumMeta = repoRoot.resolve(".vitruvius");
-
-    String tempAbsolutePath = mergedFolder.toAbsolutePath().toString();
-    String repoAbsolutePath = repoRoot.toAbsolutePath().toString();
-    String tempUriPrefix = org.eclipse.emf.common.util.URI.createFileURI(tempAbsolutePath).toString();
-    String repoUriPrefix = org.eclipse.emf.common.util.URI.createFileURI(repoAbsolutePath).toString();
-
-    try (var stream = Files.walk(sourceVsumMeta)) {
-        List<Path> files = stream.filter(Files::isRegularFile).toList();
-        for (Path p : files) {
-            Path relative = sourceVsumMeta.relativize(p);
-            Path target = targetVsumMeta.resolve(relative);
-            Files.createDirectories(target.getParent());
-
-            // VSUM metadata files (models list, UUID mapping, correspondences) are plain text with embedded 'file://'' URIs. Rewrite the
-            // tempDir prefix to the real repo path so the paths resolve correctly after copying
-            String content = Files.readString(p, java.nio.charset.StandardCharsets.UTF_8);
-            String rewritten = content.replace(tempUriPrefix, repoUriPrefix).replace(tempAbsolutePath, repoAbsolutePath);
-
-            Files.writeString(target, rewritten, java.nio.charset.StandardCharsets.UTF_8);
-        }
-    }
-    LOGGER.info("Copied and rewrote merged VSUM metadata from {} to {}", sourceVsumMeta, targetVsumMeta);
-  }
-
   /**
    * Auto-resolves semantic conflicts by replaying EChanges through the merge engine with
    * the registered {@link #conflictResolutionProvider} consulted per element.
@@ -980,8 +800,9 @@ public class MergeManager {
     repo.writeMergeHeads(List.of(sourceRef.getObjectId()));
     // Create a provider-aware engine. The provider is consulted per conflicting element
     // inside the replay pipeline, so OURS/THEIRS choices apply only to the elements that
-    // actually conflict. Use merge() (directed replay) rather than mergeWithInterleaving()
-    // because only merge() invokes conflictResolutionProvider.resolve() on detected conflicts.
+    // actually conflict, for direct and indirect conflicts alike. The replay is directed
+    // rather than interleaved because only the directed replay invokes
+    // conflictResolutionProvider.resolve() on detected conflicts.
     SemanticMergeEngine providerEngine =
         mergeEngine.withConflictResolutionProvider(conflictResolutionProvider);
     return runEngineReplayMerge(

@@ -23,11 +23,10 @@ import tools.vitruv.framework.vsum.branch.storage.SemanticChangeType;
  *   <li>{@code to} / {@code referencedElementUuid} maps to {@code newLiteralValue} for attribute
  *       changes, {@code newValueId} for reference changes</li>
  *   <li>{@code position} maps to {@code index}</li>
+ *   <li>{@code cascadeDeletedUuids} maps to {@code cascadeDeletedUuids}</li>
+ *   <li>for root changes, {@code elementUuid} maps to {@code newValueId} / {@code oldValueId}
+ *       and the resource URI held in {@code to} / {@code from} maps to {@code resourceUri}</li>
  * </ul>
- *
- * <p>{@code resourceUri} and {@code cascadeDeletedUuids} are not populated -- they are not
- * stored in our format. {@code resourceUri} is not needed for conflict detection.
- * {@code cascadeDeletedUuids} capture is Tural's scope.
  */
 public class SemanticChangeEntryToChangeDtoConverter {
 
@@ -48,13 +47,22 @@ public class SemanticChangeEntryToChangeDtoConverter {
         dto.affectedEClassName = stripNsPrefix(entry.getEClass());
         dto.featureName = entry.getFeature();
         dto.index = entry.getPosition();
+        dto.cascadeDeletedUuids = entry.getCascadeDeletedUuids();
 
         SemanticChangeType type = entry.getChangeType();
-        if (type != null && isReferenceChange(type)) {
+        if (type == SemanticChangeType.ROOT_INSERTED) {
+            dto.newValueId = entry.getElementUuid();
+            dto.resourceUri = entry.getTo();
+        } else if (type == SemanticChangeType.ROOT_REMOVED) {
+            dto.oldValueId = entry.getElementUuid();
+            dto.resourceUri = entry.getFrom();
+        } else if (type != null && isReferenceChange(type)) {
             // Reference changes: from/to hold UUIDs of the referenced elements
             dto.oldValueId = entry.getFrom();
-            dto.newValueId = entry.getTo() != null
-                    ? entry.getTo() : entry.getReferencedElementUuid();
+            dto.newValueId = entry.getTo();
+            if (type == SemanticChangeType.REFERENCE_VALUE_INSERTED && dto.newValueId == null) {
+                dto.newValueId = entry.getReferencedElementUuid();
+            }
         } else {
             // Attribute and lifecycle changes: from/to hold string representations of values
             dto.oldLiteralValue = entry.getFrom();

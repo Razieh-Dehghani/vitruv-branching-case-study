@@ -98,7 +98,7 @@ public class SemanticMergeCommand {
 
         SemanticMergeEngine engine = new SemanticMergeEngine(
                 repoRoot, specs, interactionProvider, conflictResolutionProvider);
-        SemanticMergeResult result = engine.mergeBidirectional(baseSha, branchASha, branchA, branchBSha, branchB);
+        SemanticMergeResult result = engine.mergeBidirectional(baseSha, branchASha, branchBSha);
 
         LOGGER.info("Bidirectional merge result: {}", result);
         return result;

@@ -54,6 +54,45 @@ public class SemanticChangeLog {
          */
         public List<String> cascadeDeletedUuids;
 
+        /** Whether this change writes a reference feature. */
+        public boolean isReferenceChange() {
+            return changeType != null && changeType.endsWith("EReference");
+        }
+
+        /** Whether this change adds an element to or removes it from a multi-valued reference. */
+        public boolean isReferenceListChange() {
+            return "InsertEReference".equals(changeType) || "RemoveEReference".equals(changeType);
+        }
+
+        /** The value this change writes: the referenced element's id or the attribute value. */
+        public String writtenValue() {
+            return isReferenceChange() ? newValueId : String.valueOf(newLiteralValue);
+        }
+
+        /** The element this change makes the affected element refer to, or {@code null}. */
+        public String referencedElement() {
+            return "InsertEReference".equals(changeType)
+                    || "ReplaceSingleValuedEReference".equals(changeType) ? newValueId : null;
+        }
+
+        /** The element added to or removed from a multi-valued reference, or {@code null}. */
+        public String listElement() {
+            if ("InsertEReference".equals(changeType)) return newValueId;
+            if ("RemoveEReference".equals(changeType)) return oldValueId;
+            return null;
+        }
+
+        /** The element this change unlinks without linking another one, or {@code null}. */
+        public String detachedElement() {
+            if ("RemoveEReference".equals(changeType) || "RemoveRootEObject".equals(changeType)) {
+                return oldValueId;
+            }
+            if ("ReplaceSingleValuedEReference".equals(changeType) && newValueId == null) {
+                return oldValueId;
+            }
+            return null;
+        }
+
         @SuppressWarnings("unchecked")
         public static ChangeDto fromEChange(EChange<HierarchicalId> change) {
             ChangeDto dto = new ChangeDto();

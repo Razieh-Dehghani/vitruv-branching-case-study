@@ -355,6 +355,67 @@ class EChangeToEntryConverterTest {
     }
 
     @Nested
+    @DisplayName("Recorded element UUIDs")
+    class RecordedElementUuidTests {
+
+        @Test
+        @DisplayName("A removed element the resolver no longer knows is recorded with its UUID from propagation")
+        void removedDetachedElementUsesRecordedUuid() {
+            RemoveEReference<EObject> removeRef = typedMock(RemoveEReference.class);
+            when(removeRef.getAffectedElement()).thenReturn(element);
+            when(removeRef.getOldValue()).thenReturn(referencedElement);
+            when(removeRef.getAffectedFeature()).thenReturn(eReference);
+            when(eReference.getName()).thenReturn("protocols");
+            withUuid(element, "uuid-system");
+            when(uuidResolver.hasUuid(referencedElement)).thenReturn(false);
+            var recording = new EChangeToEntryConverter(uuidResolver, null,
+                    java.util.Map.of(removeRef, new ChangeElementUuids("Uuid(uuid-system)", "Uuid(uuid-p2)", null)));
+
+            var entry = recording.convert(List.of(removeRef)).get(0);
+
+            assertEquals("Uuid(uuid-p2)", entry.getFrom());
+            assertEquals("Uuid(uuid-p2)", entry.getReferencedElementUuid());
+        }
+
+        @Test
+        @DisplayName("A reference cleared because its target was deleted keeps the target's UUID")
+        void clearedReferenceToDeletedElementUsesRecordedUuid() {
+            ReplaceSingleValuedEReference<EObject> clear = typedMock(ReplaceSingleValuedEReference.class);
+            when(clear.getAffectedElement()).thenReturn(element);
+            when(clear.getOldValue()).thenReturn(referencedElement);
+            when(clear.getAffectedFeature()).thenReturn(eReference);
+            when(eReference.getName()).thenReturn("protocol");
+            withUuid(element, "uuid-link");
+            when(uuidResolver.hasUuid(referencedElement)).thenReturn(false);
+            var recording = new EChangeToEntryConverter(uuidResolver, null,
+                    java.util.Map.of(clear, new ChangeElementUuids("Uuid(uuid-link)", "Uuid(uuid-p2)", null)));
+
+            var entry = recording.convert(List.of(clear)).get(0);
+
+            assertEquals(SemanticChangeType.REFERENCE_CLEARED, entry.getChangeType());
+            assertEquals("Uuid(uuid-p2)", entry.getFrom());
+        }
+
+        @Test
+        @DisplayName("A deleted element is recorded with its UUID and without a position")
+        void deletedElementHasUuidButNoPosition() {
+            DeleteEObject<EObject> deleteChange = typedMock(DeleteEObject.class);
+            when(deleteChange.getAffectedElement()).thenReturn(element);
+            when(uuidResolver.hasUuid(element)).thenReturn(false);
+            var hierarchicalIds = mock(tools.vitruv.change.atomic.hid.internal.HierarchicalIdResolver.class);
+            when(hierarchicalIds.getAndUpdateId(element))
+                    .thenReturn(new tools.vitruv.change.atomic.hid.HierarchicalId("cache:/0"));
+            var recording = new EChangeToEntryConverter(uuidResolver, hierarchicalIds,
+                    java.util.Map.of(deleteChange, new ChangeElementUuids("Uuid(uuid-p2)", null, null)));
+
+            var entry = recording.convert(List.of(deleteChange)).get(0);
+
+            assertEquals("Uuid(uuid-p2)", entry.getElementUuid());
+            assertNull(entry.getHierarchicalId(), "a detached element has no position in a model");
+        }
+    }
+
+    @Nested
     @DisplayName("InsertRootEObject / RemoveRootEObject")
     class RootEObjectTests {
 

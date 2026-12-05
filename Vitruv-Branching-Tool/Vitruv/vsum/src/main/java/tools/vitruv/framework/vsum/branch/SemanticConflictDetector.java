@@ -38,7 +38,6 @@ import tools.vitruv.framework.vsum.branch.exception.BranchOperationException;
 import tools.vitruv.framework.vsum.branch.merge.MergeConflict;
 import tools.vitruv.framework.vsum.branch.merge.SemanticMergeEngine;
 import tools.vitruv.framework.vsum.branch.merge.SemanticMergeResult;
-import tools.vitruv.framework.vsum.branch.storage.ChangeOrigin;
 import tools.vitruv.framework.vsum.branch.storage.SemanticChangeEntry;
 import tools.vitruv.framework.vsum.branch.storage.SemanticChangeType;
 import tools.vitruv.framework.vsum.branch.storage.SemanticChangelogManager;
@@ -54,9 +53,9 @@ import tools.vitruv.framework.vsum.branch.storage.SemanticChangelogManager;
  *       files directly from the Git object store (no checkout needed).</li>
  *   <li><b>Direct conflict detection</b>: compare {@code (elementUuid, feature)} pairs
  *       across both branches without loading any model. Implemented.</li>
- *   <li><b>Resolution of direct conflicts</b>: ChangeOrigin-based auto-resolution.
- *       ORIGINAL vs CONSEQUENTIAL pairs are auto-resolved; ORIGINAL vs ORIGINAL and UNKNOWN
- *       combinations require human intervention. Implemented.</li>
+ *   <li><b>Resolution of direct conflicts</b>: every direct conflict requires human
+ *       intervention, including ORIGINAL vs CONSEQUENTIAL pairs: neither origin wins
+ *       implicitly. Implemented.</li>
  *   <li><b>Build footprint dependency graph</b>: nodes per commit, intra-branch ordering
  *       edges, inter-branch edges where a commit's consequential footprint overlaps another
  *       commit's original footprint. Delegated to {@link SemanticMergeEngine}; requires
@@ -78,8 +77,7 @@ import tools.vitruv.framework.vsum.branch.storage.SemanticChangelogManager;
  *
  * <h3>Current state</h3>
  *
- * <p>Steps 1–4 are fully implemented (direct conflict detection and ChangeOrigin-based
- * auto-resolution). Steps 5–8 are delegated to
+ * <p>Steps 1–4 are fully implemented (direct conflict detection). Steps 5–8 are delegated to
  * {@link SemanticMergeEngine#mergeBidirectional} when the engine is wired via
  * {@link MergeManager#setMergeEngine}; the stub fallback methods below are safe defaults
  * used when no engine is available. Full detection of consequential conflicts in steps 5–8
@@ -218,15 +216,15 @@ public class SemanticConflictDetector {
           directConflicts.stream().filter(c -> c.getSeverity() == ConflictSeverity.HIGH).count(),
           directConflicts.stream().filter(c -> c.getSeverity() == ConflictSeverity.MEDIUM).count());
 
-      // Step 4: Resolution of direct conflicts. 
-      // Direct conflicts require human resolution before replay can proceed.
-      // Returns early with the unresolved conflicts so the caller can handle them.
-      List<SemanticConflict> unresolved = resolveDirectConflicts(directConflicts);
-      if (!unresolved.isEmpty()) {
+      // Step 4: Resolution of direct conflicts.
+      // Direct conflicts require human resolution before replay can proceed, regardless of
+      // the changes' origin: an ORIGINAL change does not implicitly win over a CONSEQUENTIAL one.
+      // Returns early with the conflicts so the caller can handle them.
+      if (!directConflicts.isEmpty()) {
         LOGGER.info("Step 4: {} direct conflict(s) unresolved, returning early.",
-                unresolved.size());
+                directConflicts.size());
         return new ReplayResult(
-            ancestorSha, shortShasA, shortShasB, changesA, changesB, unresolved);
+            ancestorSha, shortShasA, shortShasB, changesA, changesB, directConflicts);
       }
 
       // Steps 5–9: if a SemanticMergeEngine is wired in, delegate the full replay pipeline
@@ -237,14 +235,16 @@ public class SemanticConflictDetector {
         mergeEngine.setSkipDirectConflictDetection(true); // steps 1-4 already ran
         try {
           SemanticMergeResult engineResult =
-              mergeEngine.mergeBidirectional(ancestorSha, fullShaA, branchA, fullShaB, branchB);
+              mergeEngine.mergeBidirectional(ancestorSha, fullShaA, fullShaB);
           LOGGER.info("Merge engine result: {}", engineResult);
           return convertEngineResult(
               engineResult, ancestorSha, shortShasA, shortShasB, changesA, changesB);
         } catch (org.eclipse.jgit.api.errors.GitAPIException | RuntimeException e) {
-          LOGGER.warn("Merge engine delegation failed, falling back to stub pipeline: {}",
-              e.getMessage());
-          // Fall through to stub steps below.
+          // The stub steps below cannot detect conflicts, so falling back to them would
+          // report a clean merge that was never checked.
+          throw new BranchOperationException(
+              "Merge engine failed to analyze '" + branchA + "' and '" + branchB + "': "
+                  + e.getMessage(), e);
         } finally {
           mergeEngine.setSkipDirectConflictDetection(false);
         }
@@ -525,9 +525,10 @@ public class SemanticConflictDetector {
 
     // --- Cascade DELETE_MODIFY / MODIFY_DELETE detection ---
     // Cross-checks the full deletion map (including cascade descendants) against the set
-    // of all modified UUIDs on the opposing branch. This catches cases where a deeply
-    // nested descendant of a deleted element was also modified on the other branch,
-    // which the pairwise loop and containerUuid tombstone check cannot detect.
+    // of all modified or referenced UUIDs on the opposing branch. This catches cases where a
+    // deeply nested descendant of a deleted element was also modified on the other branch, or
+    // where the other branch made an element refer to a deleted one, which the pairwise loop
+    // and containerUuid tombstone check cannot detect.
     // Skip UUIDs already recorded by the pairwise or tombstone loops (key "uuid|null").
     detectCascadeConflicts(deletedByA, changesB, "branch A", "branch B", true, best);
     detectCascadeConflicts(deletedByB, changesA, "branch B", "branch A", false, best);
@@ -599,7 +600,8 @@ public class SemanticConflictDetector {
           || best.containsKey(deletedUuid + "|cascade")) continue;
       modifyingSide.stream()
           .filter(e -> deletedUuid.equals(e.getElementUuid())
-              && e.getChangeType() != SemanticChangeType.ELEMENT_CREATED)
+                  && e.getChangeType() != SemanticChangeType.ELEMENT_CREATED
+              || deletedUuid.equals(referencedElement(e)))
           .findFirst()
           .ifPresent(modifyingEntry -> {
             LOGGER.info("Cascade {}: {} deleted '{}'; {} modified it",
@@ -642,9 +644,11 @@ public class SemanticConflictDetector {
   }
 
   /**
-   * Collects the UUIDs of all elements modified by the given changes (any change type
-   * except {@link SemanticChangeType#ELEMENT_CREATED}). Used for cross-checking against
-   * the deletion map to detect DELETE_MODIFY and MODIFY_DELETE conflicts.
+   * Collects the UUIDs of all elements the given changes depend on: the elements they modify
+   * (any change type except {@link SemanticChangeType#ELEMENT_CREATED} and
+   * {@link SemanticChangeType#ELEMENT_DELETED}) and the elements they make other elements refer
+   * to. Used for cross-checking against the deletion map to detect DELETE_MODIFY and
+   * MODIFY_DELETE conflicts.
    */
   private static Set<String> extractModifiedUuids(List<SemanticChangeEntry> changes) {
     Set<String> modified = new HashSet<>();
@@ -655,8 +659,19 @@ public class SemanticConflictDetector {
           && e.getChangeType() != SemanticChangeType.ELEMENT_DELETED) {
         modified.add(e.getElementUuid());
       }
+      if (referencedElement(e) != null) {
+        modified.add(referencedElement(e));
+      }
     }
     return modified;
+  }
+
+  /** The element a change makes its element refer to, or {@code null}. */
+  private static String referencedElement(SemanticChangeEntry e) {
+    SemanticChangeType type = e.getChangeType();
+    return type == SemanticChangeType.REFERENCE_SET
+        || type == SemanticChangeType.REFERENCE_CHANGED
+        || type == SemanticChangeType.REFERENCE_VALUE_INSERTED ? e.getTo() : null;
   }
 
   /**
@@ -751,43 +766,6 @@ public class SemanticConflictDetector {
     return ConflictSeverity.LOW;
   }
 
-
-  /**
-   * Step 4: Resolves direct conflicts detected in step 3.
-   *
-   * <p>Applies ChangeOrigin-based auto-resolution: when one side's change is
-   * {@link ChangeOrigin#ORIGINAL} and the other is {@link ChangeOrigin#CONSEQUENTIAL},
-   * the original change is preferred and the conflict is dropped from the unresolved list.
-   * All other combinations (ORIGINAL vs ORIGINAL, UNKNOWN on either side) require human
-   * intervention and are returned unchanged.
-   *
-   * <p>{@link #analyzeBranches} returns early with the unresolved set; steps 5-9 are only
-   * reached when this method returns an empty list.
-   *
-   * @param directConflicts conflicts detected in step 3.
-   * @return conflicts that could not be auto-resolved and require human intervention.
-   */
-  private List<SemanticConflict> resolveDirectConflicts(List<SemanticConflict> directConflicts) {
-    List<SemanticConflict> unresolved = new ArrayList<>();
-    for (SemanticConflict conflict : directConflicts) {
-      ChangeOrigin originA = conflict.getChangeOnBranchA().getOrigin();
-      ChangeOrigin originB = conflict.getChangeOnBranchB().getOrigin();
-      if (isOriginalVsConsequential(originA, originB)) {
-        String preferred = (originA == ChangeOrigin.ORIGINAL) ? "A" : "B";
-        LOGGER.info("Step 4: Auto-resolved conflict on element '{}' feature '{}': "
-                + "branch {} has ORIGINAL, other has CONSEQUENTIAL -- branch {} preferred.",
-            conflict.getElementUuid(), conflict.getFeature(), preferred, preferred);
-      } else {
-        unresolved.add(conflict);
-      }
-    }
-    return unresolved;
-  }
-
-  private boolean isOriginalVsConsequential(ChangeOrigin a, ChangeOrigin b) {
-    return (a == ChangeOrigin.ORIGINAL && b == ChangeOrigin.CONSEQUENTIAL)
-        || (a == ChangeOrigin.CONSEQUENTIAL && b == ChangeOrigin.ORIGINAL);
-  }
 
   /**
    * Step 5: Builds the footprint dependency graph from the commit histories of both branches.
@@ -912,7 +890,9 @@ public class SemanticConflictDetector {
    * <p>On success the returned result has no conflicts. On conflict the engine's
    * {@link MergeConflict} list is translated to {@link SemanticConflict} records by
    * looking up matching {@link SemanticChangeEntry} objects from the pre-loaded changelog
-   * lists. Conflicts whose UUID cannot be found in either changelog are silently skipped.
+   * lists. Changelogs record original changes only, so the consequential side of an indirect
+   * conflict is represented by a consequential entry for the same element and feature.
+   * Conflicts whose UUID cannot be found in either changelog are skipped.
    */
   private ReplayResult convertEngineResult(SemanticMergeResult engineResult,
       String ancestorSha, List<String> shortShasA, List<String> shortShasB,
@@ -926,13 +906,12 @@ public class SemanticConflictDetector {
     Map<String, SemanticChangeEntry> byUuidA = indexByUuid(changesA);
     Map<String, SemanticChangeEntry> byUuidB = indexByUuid(changesB);
 
-    List<SemanticConflict> converted = new ArrayList<>();
-    for (MergeConflict mc : engineResult.getConflicts()) {
-      SemanticConflict sc = toSemanticConflict(mc, byUuidA, byUuidB);
-      if (sc != null) {
-        converted.add(sc);
-      }
-    }
+    // Both merge directions report the same indirect conflict; keep it once.
+    List<SemanticConflict> converted = engineResult.getConflicts().stream()
+        .map(mc -> toSemanticConflict(mc, byUuidA, byUuidB))
+        .filter(Objects::nonNull)
+        .distinct()
+        .toList();
     LOGGER.info("Merge engine: {} conflict(s) converted from engine result", converted.size());
     return new ReplayResult(ancestorSha, shortShasA, shortShasB, changesA, changesB, converted);
   }
@@ -956,6 +935,13 @@ public class SemanticConflictDetector {
     }
     SemanticChangeEntry entryA = byUuidA.get(uuid);
     SemanticChangeEntry entryB = byUuidB.get(uuid);
+    if (mc.getType().isIndirect()) {
+      if (entryA == null && entryB != null) {
+        entryA = consequentialCounterpart(entryB, mc.getConflictingFeature());
+      } else if (entryB == null && entryA != null) {
+        entryB = consequentialCounterpart(entryA, mc.getConflictingFeature());
+      }
+    }
     if (entryA == null || entryB == null) {
       return null; // UUID not found in our changelogs; can't build SemanticConflict
     }
@@ -963,13 +949,26 @@ public class SemanticConflictDetector {
         toSeverity(mc.getType()));
   }
 
+  /** The Reaction-written change competing with {@code original} on the same element-feature. */
+  private static SemanticChangeEntry consequentialCounterpart(SemanticChangeEntry original,
+      String feature) {
+    return SemanticChangeEntry.builder()
+        .changeType(original.getChangeType())
+        .emfType(original.getEmfType())
+        .elementUuid(original.getElementUuid())
+        .eClass(original.getEClass())
+        .feature(feature)
+        .changeOrigin("consequential")
+        .build();
+  }
+
   private static ConflictSeverity toSeverity(MergeConflict.ConflictType type) {
     return switch (type) {
       case MODIFY_MODIFY -> ConflictSeverity.MEDIUM;
       case DELETE_MODIFY, MODIFY_DELETE,
+          INDIRECT_CONFLICT, USER_VS_DERIVED_CONFLICT,
           BIDIRECTIONAL_INDIRECT_CONFLICT, INTERLEAVING_CONFLICT,
           REPLAY_APPLICABILITY -> ConflictSeverity.HIGH;
-      case INDIRECT_CONFLICT, USER_VS_DERIVED_WARNING -> ConflictSeverity.LOW;
     };
   }
 

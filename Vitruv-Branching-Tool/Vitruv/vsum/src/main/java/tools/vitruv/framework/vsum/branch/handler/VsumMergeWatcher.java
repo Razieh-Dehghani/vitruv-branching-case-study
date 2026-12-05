@@ -13,6 +13,8 @@ import lombok.Getter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.revwalk.RevWalk;
 import tools.vitruv.framework.vsum.branch.data.ValidationResult;
 import tools.vitruv.framework.vsum.branch.util.MergeResultFile;
 import tools.vitruv.framework.vsum.branch.util.MergeTriggerFile;
@@ -20,7 +22,7 @@ import tools.vitruv.framework.vsum.internal.InternalVirtualModel;
 
 /**
  * Background daemon that polls for merge trigger files created by the Git {@code post-merge}
- * hook and orchestrates post-merge VSUM validation, state propagation, and metadata writing.
+ * hook and orchestrates post-merge VSUM validation, reload, and metadata writing.
  */
 public class VsumMergeWatcher {
 
@@ -182,7 +184,7 @@ public class VsumMergeWatcher {
       long startTime = System.currentTimeMillis();
 
       ValidationResult result = handler.performPostMerge(
-          info.getSourceBranch(), info.getTargetBranch());
+          info.getMergeCommitSha(), info.getSourceBranch(), info.getTargetBranch());
       long duration = System.currentTimeMillis() - startTime;
 
       LOGGER.info("Post-merge operations completed in {}ms: {} (requestId='{}')",
@@ -194,6 +196,11 @@ public class VsumMergeWatcher {
         LOGGER.error("Failed to write merge result files (requestId='{}')", requestId, e);
       }
 
+      if (isFastForward(info.getMergeCommitSha())) {
+        LOGGER.info("Fast-forward to {}: no merge metadata, as Git created no merge commit",
+            mergeShort);
+        return;
+      }
       try {
         handler.generateMergeMetadata(resultFile, info.getMergeCommitSha(),
             info.getSourceBranch(), info.getTargetBranch(), result, List.of());
@@ -208,6 +215,17 @@ public class VsumMergeWatcher {
       LOGGER.error("Merge validation failed with exception for commit {} (requestId='{}')",
           mergeShort, requestId, e);
       writeWarningResult(requestId, "Merge validation crashed: " + e.getMessage());
+    }
+  }
+
+  /** Whether the merged commit is not a merge commit, i.e. the merge was a fast-forward. */
+  private boolean isFastForward(String mergedCommit) {
+    try (Git git = Git.open(repositoryRoot.toFile());
+         RevWalk walk = new RevWalk(git.getRepository())) {
+      ObjectId commit = git.getRepository().resolve(mergedCommit);
+      return commit != null && walk.parseCommit(commit).getParentCount() < 2;
+    } catch (IOException e) {
+      return false;
     }
   }
 

@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Conflicts that the merge accepts with SUCCESS although the scenario oracle expects a reported conflict (A6, B7; see the scenario results).",
+    "The element sets are taken from the scenario definitions (the elements both branches changed), not from model answers.",
+    "Same matching rule as oracle.json: a finding hits such a conflict if it names an element of every group.",
+    "Findings that hit one are counted as 'unreported_conflict' and not as false alarms; both numbers are reported.",
+    "A6: the action whose behaviour one branch retargets, and the block (with its CAD namespace) that a CPR deletes on the other branch.",
+    "B7: the caliper blocks of the SysML engineer (new front/rear blocks, deleted old block) and the caliper namespaces of the CAD engineer (deleted old, added new), whose correspondences both branches change."
+  ],
+  "A6": [{"id": "A6-deleted-block", "groups": [["sendSafetySwitchPressedSignalToEcu", "sendEcuSignal"],
+                                                ["safetySwitch", "safetySwitch_reaction"]]}],
+  "B7": [{"id": "B7-caliper-correspondences",
+          "groups": [["frontCaliper", "rearCaliper", "__RlMsJGeEfGICs4ezpB-dw"],
+                     ["P0197_ASM", "P0197_MIR_ASM", "P0246_ASM", "P0246_MIR_ASM",
+                      "P0003_ASM", "P0003_MIR_ASM", "P0038_ASM", "P0038_MIR_ASM"]]}]
+}

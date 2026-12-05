@@ -15,8 +15,8 @@ import tools.vitruv.change.atomic.hid.HierarchicalId;
  * <p>Conflict types include modification conflicts ({@link ConflictType#MODIFY_MODIFY}),
  * deletion conflicts ({@link ConflictType#DELETE_MODIFY}, {@link ConflictType#MODIFY_DELETE}),
  * indirect/derived conflicts ({@link ConflictType#INDIRECT_CONFLICT},
+ * {@link ConflictType#USER_VS_DERIVED_CONFLICT},
  * {@link ConflictType#BIDIRECTIONAL_INDIRECT_CONFLICT}, {@link ConflictType#INTERLEAVING_CONFLICT}),
- * non-blocking warnings ({@link ConflictType#USER_VS_DERIVED_WARNING}),
  * and replay failures ({@link ConflictType#REPLAY_APPLICABILITY}).
  */
 public class MergeConflict {
@@ -28,10 +28,10 @@ public class MergeConflict {
         DELETE_MODIFY,
         /** Source branch deletes an element that target branch modifies. */
         MODIFY_DELETE,
-        /** Derived change from replay(A) overwrites user change on B, indirect conflict. */
+        /** Consequential change of one branch overwrites an original change of the other branch. */
         INDIRECT_CONFLICT,
-        /** User change from A overwrites derived state on B, non-blocking warning. */
-        USER_VS_DERIVED_WARNING,
+        /** Original change of one branch overwrites a consequential change of the other branch. */
+        USER_VS_DERIVED_CONFLICT,
         /** Both merge directions produce indirect conflicts, true semantic conflict. */
         BIDIRECTIONAL_INDIRECT_CONFLICT,
         /** No commit interleaving was found that avoids indirect conflicts, true semantic conflict. */
@@ -44,7 +44,18 @@ public class MergeConflict {
          * whose UUID differs from the modified child's UUID). The directed merge catches
          * the replay exception and reports this conflict type instead of crashing.
          */
-        REPLAY_APPLICABILITY
+        REPLAY_APPLICABILITY;
+
+        /**
+         * Whether this type describes an original change and a consequential change
+         * competing for the same element-feature. Neither side wins implicitly; such a
+         * conflict blocks the merge until it is resolved.
+         */
+        public boolean isIndirect() {
+            return this == INDIRECT_CONFLICT
+                    || this == USER_VS_DERIVED_CONFLICT
+                    || this == BIDIRECTIONAL_INDIRECT_CONFLICT;
+        }
     }
 
     private final String elementId;

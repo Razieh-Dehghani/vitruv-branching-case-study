@@ -2,50 +2,45 @@
 #
 # Git post-merge hook for Vitruvius V-SUM merge validation.
 #
-# Triggered after every merge or pull. Validates that the merged V-SUM is
-# consistent. This is non-blocking: the merge has already completed, so
-# inconsistencies are reported as warnings rather than blocking the operation.
+# Triggered after every merge or pull. Gives the target branch the V-SUM data that belongs to
+# the merged models and validates the merged V-SUM. This is non-blocking: the merge has already
+# completed, so inconsistencies are reported as warnings rather than blocking the operation.
 #
 # Workflow:
-#   1. Detect fast-forward merges: copy source VSUM to target and exit.
-#   2. For real merge commits: write a merge trigger and wait for the result.
+#   1. Find the merged commit and the source branch, for a merge commit or a fast-forward.
+#   2. Write a merge trigger and wait for the result.
 #   3. Display the result and always exit 0.
 #
 
 SQUASH_MERGE=$1
 
+# A squash merge creates no commit, so there is no merged state to take over yet.
+if [ "$SQUASH_MERGE" = "1" ]; then
+    echo "Squash merge: the V-SUM is updated when the result is committed"
+    exit 0
+fi
+
 REPO_ROOT=$(git rev-parse --show-toplevel)
 TARGET_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || echo "detached-HEAD")
 MERGE_COMMIT_SHA=$(git rev-parse HEAD)
 
-# Fast-forward merges do not create a merge commit.
-# Copy the source branch VSUM to the target and skip metadata generation.
-if ! git rev-parse HEAD^2 &>/dev/null; then
+if git rev-parse HEAD^2 &>/dev/null; then
+    FAST_FORWARD=false
+    echo "Merge commit detected"
+    echo "Merge SHA: ${MERGE_COMMIT_SHA:0:8}"
+
+    SOURCE_COMMIT=$(git rev-parse HEAD^2)
+    SOURCE_BRANCH=$(git name-rev --name-only "$SOURCE_COMMIT" 2>/dev/null || echo "unknown-branch")
+    SOURCE_BRANCH=$(echo "$SOURCE_BRANCH" | sed 's|^remotes/origin/||')
+else
+    # A fast-forward moves the target branch to the source branch's tip, which is now HEAD.
+    FAST_FORWARD=true
     echo "Fast-forward merge completed"
 
-    SOURCE_BRANCH=$(git name-rev --name-only HEAD@{1} 2>/dev/null \
-        | sed 's|^remotes/origin/||' \
-        | sed 's/~[0-9]*$//')
-    SOURCE_VSUM="$REPO_ROOT/.vitruvius/vsum/$SOURCE_BRANCH"
-    TARGET_VSUM="$REPO_ROOT/.vitruvius/vsum/$TARGET_BRANCH"
-
-    if [ -d "$SOURCE_VSUM" ] && [ "$SOURCE_BRANCH" != "$TARGET_BRANCH" ]; then
-        rm -rf "$TARGET_VSUM"
-        cp -r "$SOURCE_VSUM" "$TARGET_VSUM"
-        echo "Vitruvius: VSUM state copied from '$SOURCE_BRANCH' to '$TARGET_BRANCH'"
-    fi
-
-    echo "Git did not create a merge commit (linear history)"
-    echo "No merge metadata will be generated (following Git's behavior)"
-    exit 0
+    SOURCE_BRANCH=$(git name-rev --name-only --refs="refs/heads/*" \
+        --exclude="refs/heads/$TARGET_BRANCH" HEAD 2>/dev/null \
+        | sed 's/[~^][0-9]*$//')
 fi
-
-echo "Merge commit detected"
-echo "Merge SHA: ${MERGE_COMMIT_SHA:0:8}"
-
-SOURCE_COMMIT=$(git rev-parse HEAD^2)
-SOURCE_BRANCH=$(git name-rev --name-only "$SOURCE_COMMIT" 2>/dev/null || echo "unknown-branch")
-SOURCE_BRANCH=$(echo "$SOURCE_BRANCH" | sed 's|^remotes/origin/||')
 
 VITRUVIUS_DIR="$REPO_ROOT/.vitruvius"
 mkdir -p "$VITRUVIUS_DIR"
@@ -64,7 +59,7 @@ RESULT_JSON="$VITRUVIUS_DIR/merge-result-$REQUEST_ID.json"
 
 echo "Validating merged V-SUM state..."
 echo "Request ID:    $REQUEST_ID"
-echo "Merge commit:  ${MERGE_COMMIT_SHA:0:8}"
+echo "Merged commit: ${MERGE_COMMIT_SHA:0:8}"
 echo "Source:        $SOURCE_BRANCH"
 echo "Target:        $TARGET_BRANCH"
 echo ""
@@ -87,7 +82,12 @@ while [ $WAITED -lt $MAX_WAIT ]; do
             echo ""
         fi
 
-        echo "Merge metadata saved to .vitruvius/merges/${MERGE_COMMIT_SHA:0:7}.metadata"
+        if [ "$FAST_FORWARD" = true ]; then
+            echo "Git did not create a merge commit (linear history)"
+            echo "No merge metadata will be generated (following Git's behavior)"
+        else
+            echo "Merge metadata saved to .vitruvius/merges/${MERGE_COMMIT_SHA:0:7}.metadata"
+        fi
         echo ""
         rm -f "$RESULT_FILE" "$RESULT_JSON"
         exit 0

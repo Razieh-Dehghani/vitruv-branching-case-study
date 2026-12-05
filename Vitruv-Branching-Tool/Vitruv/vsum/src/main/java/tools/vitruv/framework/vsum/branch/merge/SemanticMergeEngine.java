@@ -7,8 +7,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
-import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import tools.vitruv.change.atomic.EChange;
 import tools.vitruv.change.atomic.hid.HierarchicalId;
@@ -105,7 +103,8 @@ public class SemanticMergeEngine {
      * {@link ConflictResolutionProvider} substituted in. Use this to obtain a
      * provider-aware engine from a shared base engine without mutating the original.
      *
-     * @param provider the conflict resolution provider to use; must not be {@code null}.
+     * @param provider the conflict resolution provider to use; {@code null} for an engine that
+     *                 reports conflicts instead of resolving them.
      * @return a new {@link SemanticMergeEngine} that consults {@code provider} during replay.
      */
     public SemanticMergeEngine withConflictResolutionProvider(ConflictResolutionProvider provider) {
@@ -116,14 +115,13 @@ public class SemanticMergeEngine {
     /**
      * Performs a bidirectional merge between two branches.
      *
-     * <p>First attempts A→B (replay A onto B). If indirect conflicts are detected
-     * (derived(A) vs user(B)), attempts the reverse direction B→A. If B→A is clean,
-     * uses that result. If both directions produce indirect conflicts, escalates to
-     * a true blocking conflict.
+     * <p>First attempts A→B (replay A onto B). If it is blocked only by indirect conflicts,
+     * attempts the reverse direction B→A. If B→A is clean, uses that result. If both
+     * directions produce indirect conflicts, escalates to a true blocking conflict.
      *
-     * <p>This avoids the inconsistency problem where discarding derived(A) in A→B
-     * leaves reactions unexecuted. In B→A, user(B)'s changes are replayed and
-     * reactions fire naturally.
+     * <p>Indirect conflicts are blocking in both directions (see {@link #merge}), so the
+     * reverse direction is only chosen when it has no conflicts, never as a way to let one
+     * branch's original change override the other branch's consequential change.
      *
      * @param baseSha    common ancestor commit SHA
      * @param branchASha commit SHA of branch A
@@ -133,26 +131,6 @@ public class SemanticMergeEngine {
      */
     public SemanticMergeResult mergeBidirectional(String baseSha, String branchASha, String branchBSha)
             throws IOException, GitAPIException {
-        return mergeBidirectional(baseSha, branchASha, null, branchBSha, null);
-    }
-
-    /**
-     * Same as {@link #mergeBidirectional(String, String, String)}, but additionally threads
-     * the branch names through to every {@code merge(...)} call this makes (forward and
-     * reverse), instead of leaving {@code targetBranch}/{@code sourceBranch} as {@code null}.
-     *
-     * <p>Without the names, loading a VSUM whose directory contains more than one
-     * {@code .vitruvius/vsum/<branch>/} subdirectory (e.g. an already-merged feature branch
-     * whose directory was never pruned) falls back to an unspecified choice among them --
-     * usually harmless, but wrong whenever the fallback and the actually-needed branch have
-     * diverged, silently loading the wrong element positions and producing an unrelated
-     * "no EObject could be found for ID" failure instead of the expected result.
-     *
-     * @param branchAName name of branch A, or {@code null} if unknown.
-     * @param branchBName name of branch B, or {@code null} if unknown.
-     */
-    public SemanticMergeResult mergeBidirectional(String baseSha, String branchASha, String branchAName,
-            String branchBSha, String branchBName) throws IOException, GitAPIException {
 
         LOGGER.info("Bidirectional merge: base={}, A={}, B={}",
                 baseSha.substring(0, 7), branchASha.substring(0, 7), branchBSha.substring(0, 7));
@@ -165,25 +143,21 @@ public class SemanticMergeEngine {
 
         // 1. Try forward: replay A onto B (ours=B, theirs=A)
         MergeTracer.trace("[BIDIR] Step 1: Attempting forward merge (A→B)...");
-        SemanticMergeResult forwardResult = merge(baseSha, branchBSha, branchASha, branchBName, branchAName);
+        SemanticMergeResult forwardResult = merge(baseSha, branchBSha, branchASha);
 
-        // 2. If direct conflicts with no resolver, return immediately
-        if (!forwardResult.isSuccess()) {
+        // 2. A successful forward merge is used as-is
+        if (forwardResult.isSuccess()) {
+            LOGGER.info("Forward merge (A→B) clean -- no unresolved conflicts");
+            MergeTracer.trace("[BIDIR] Forward merge (A→B) clean -- using forward result");
+            return forwardResult;
+        }
+
+        // 3. Only indirect conflicts depend on the replay direction; any other conflict is final
+        if (!consistsOfIndirectConflicts(forwardResult)) {
             MergeTracer.trace("[BIDIR] Forward merge (A→B) failed with direct conflicts -- aborting");
             return forwardResult;
         }
-
-        // 3. Check for indirect conflicts in forward direction
-        List<MergeConflict> forwardIndirect = forwardResult.getWarnings().stream()
-                .filter(w -> w.getType() == MergeConflict.ConflictType.INDIRECT_CONFLICT)
-                .toList();
-
-        if (forwardIndirect.isEmpty()) {
-            LOGGER.info("Forward merge (A→B) clean -- no indirect conflicts");
-            MergeTracer.trace("[BIDIR] Forward merge (A→B) clean -- no indirect conflicts");
-            MergeTracer.trace("[BIDIR] Using forward result");
-            return forwardResult;
-        }
+        List<MergeConflict> forwardIndirect = forwardResult.getConflicts();
 
         LOGGER.info("Forward merge (A→B) has {} indirect conflict(s) -- attempting reverse (B→A)",
                 forwardIndirect.size());
@@ -196,39 +170,17 @@ public class SemanticMergeEngine {
         SemanticMergeEngine reverseEngine = new SemanticMergeEngine(
                 repoRoot, specs, interactionProvider,
                 invertResolutionProvider(conflictResolutionProvider));
-        SemanticMergeResult reverseResult = reverseEngine.merge(baseSha, branchASha, branchBSha,
-                branchAName, branchBName);
+        SemanticMergeResult reverseResult = reverseEngine.merge(baseSha, branchASha, branchBSha);
 
-        // 5. If reverse had direct conflicts (no resolver), return forward result as-is
-        //    (direct conflicts are symmetric, so this shouldn't happen if forward succeeded)
-        if (!reverseResult.isSuccess()) {
-            boolean reverseNotApplicable = reverseResult.getConflicts().stream()
-                    .anyMatch(c -> c.getType() == MergeConflict.ConflictType.REPLAY_APPLICABILITY);
-            if (!reverseNotApplicable) {
-                LOGGER.warn("Reverse merge (B→A) failed with direct conflicts -- returning forward result");
-                return forwardResult;
-            }
-            // Reverse replay is not applicable (B's user change targets an element that reactions
-            // deleted on A), and forward replay had derived(A) overwrite user(B): true conflict.
-            LOGGER.warn("Reverse merge (B→A) not applicable -- escalating to true conflict");
-            MergeTracer.trace("[BIDIR] Reverse merge (B→A) not applicable → BIDIRECTIONAL_INDIRECT_CONFLICT");
-            List<MergeConflict> notApplicable = new ArrayList<>();
-            for (MergeConflict ic : forwardIndirect) {
-                notApplicable.add(new MergeConflict(
-                        ic.getElementId(),
-                        MergeConflict.ConflictType.BIDIRECTIONAL_INDIRECT_CONFLICT,
-                        ic.getElementUuid(), ic.getConflictingFeature(),
-                        ic.getBaseValue(), ic.getOursValue(), ic.getTheirsValue()));
-            }
-            return SemanticMergeResult.conflict(notApplicable);
+        // 5. If reverse had other conflicts, return forward result as-is
+        //    (direct conflicts are symmetric, so this shouldn't happen if forward had none)
+        if (!reverseResult.isSuccess() && !consistsOfIndirectConflicts(reverseResult)) {
+            LOGGER.warn("Reverse merge (B→A) failed with direct conflicts -- returning forward result");
+            return forwardResult;
         }
 
-        // 6. Check for indirect conflicts in reverse direction
-        List<MergeConflict> reverseIndirect = reverseResult.getWarnings().stream()
-                .filter(w -> w.getType() == MergeConflict.ConflictType.INDIRECT_CONFLICT)
-                .toList();
-
-        if (reverseIndirect.isEmpty()) {
+        // 6. A clean reverse merge is used instead
+        if (reverseResult.isSuccess()) {
             LOGGER.info("Reverse merge (B→A) clean -- using reversed result");
             MergeTracer.trace("[BIDIR] Reverse merge (B→A) clean -- using REVERSED result");
             // Return reverse result annotated as REVERSED
@@ -259,14 +211,20 @@ public class SemanticMergeEngine {
                     ic.getElementUuid(), ic.getConflictingFeature(),
                     ic.getBaseValue(), ic.getOursValue(), ic.getTheirsValue()));
         }
-        for (MergeConflict ic : reverseIndirect) {
+        // The reverse merge swapped ours/theirs; report its values in the forward orientation.
+        for (MergeConflict ic : reverseResult.getConflicts()) {
             bidirectionalConflicts.add(new MergeConflict(
                     ic.getElementId(),
                     MergeConflict.ConflictType.BIDIRECTIONAL_INDIRECT_CONFLICT,
                     ic.getElementUuid(), ic.getConflictingFeature(),
-                    ic.getBaseValue(), ic.getOursValue(), ic.getTheirsValue()));
+                    ic.getBaseValue(), ic.getTheirsValue(), ic.getOursValue()));
         }
         return SemanticMergeResult.conflict(bidirectionalConflicts);
+    }
+
+    private static boolean consistsOfIndirectConflicts(SemanticMergeResult result) {
+        return !result.getConflicts().isEmpty()
+                && result.getConflicts().stream().allMatch(c -> c.getType().isIndirect());
     }
 
     /**
@@ -325,16 +283,14 @@ public class SemanticMergeEngine {
         loader.checkoutStateAtCommit(branchASha, aDirFull);
         loader.checkoutStateAtCommit(branchBSha, bDirFull);
 
-        List<List<SemanticChangeLog.ChangeDto>> aTransactions = loadTransactionsFromDir(aDirFull);
-        List<List<SemanticChangeLog.ChangeDto>> bTransactions = loadTransactionsFromDir(bDirFull);
-
-        // Load UUID mappings for UUID-based element resolution fallback
-        Map<String, String> aUuidMappings = loadUuidMappingsFromDir(aDirFull);
-        Map<String, String> bUuidMappings = loadUuidMappingsFromDir(bDirFull);
-        // Merge and reverse: hid → uuid (for both branches)
-        Map<String, String> allUuidMappings = new HashMap<>(aUuidMappings);
-        allUuidMappings.putAll(bUuidMappings);
-        Map<String, String> hidToUuid = reverseUuidMappings(allUuidMappings);
+        // Only the branches' own changes are replayed: the base state already contains the
+        // changes of the base's history, whose changelogs both branches inherit.
+        Set<String> baseChangelogPaths = getChangelogRelativePaths(baseDir);
+        List<List<SemanticChangeLog.ChangeDto>> aTransactions = loadTransactionsExcluding(
+                aDirFull, baseChangelogPaths, loader.commitsBetween(baseSha, branchASha));
+        List<List<SemanticChangeLog.ChangeDto>> bTransactions = loadTransactionsExcluding(
+                bDirFull, baseChangelogPaths, loader.commitsBetween(baseSha, branchBSha));
+        Map<String, Uuid> sourceUuids = uuidsOfStates(aDirFull, bDirFull);
 
         List<SemanticChangeLog.ChangeDto> aDtos = aTransactions.stream().flatMap(List::stream).toList();
         List<SemanticChangeLog.ChangeDto> bDtos = bTransactions.stream().flatMap(List::stream).toList();
@@ -478,7 +434,7 @@ public class SemanticMergeEngine {
 
             InterleavingReplayResult replayResult = tryInterleavingWithFootprintCapture(
                     tryDir, aTransactions, bTransactions, ordering,
-                    aDtos, bDtos, knownUuids, hidToUuid);
+                    aDtos, bDtos, knownUuids, sourceUuids);
 
             // Guard failure: the graph-proposed ordering makes some commit inapplicable.
             // Add the discovered dependency edge and retry instead of falling back to enumeration.
@@ -518,7 +474,7 @@ public class SemanticMergeEngine {
                 }
                 MergeTracer.trace("[INTERLEAVE] Guard failure → enumeration fallback");
                 return mergeWithInterleavingEnumeration(baseDir, aTransactions, bTransactions,
-                        aDtos, bDtos, m, n, hidToUuid);
+                        aDtos, bDtos, m, n, sourceUuids);
             }
 
             // Check whether the actual consequential footprints from this replay match the
@@ -552,6 +508,12 @@ public class SemanticMergeEngine {
                 LOGGER.info("[INTERLEAVE] Footprints stabilized at iteration {}", iteration + 1);
                 MergeTracer.trace("[INTERLEAVE] Footprints stabilized at iteration " + (iteration + 1));
                 SemanticMergeResult result = replayResult.result();
+                if (!result.isSuccess()) {
+                    // Indirect conflicts: no ordering decides them, the user must.
+                    MergeTracer.trace("[INTERLEAVE] " + result.getConflicts().size()
+                            + " indirect conflict(s) → CONFLICT");
+                    return result;
+                }
                 return SemanticMergeResult.success(
                         result.getAppliedChanges(), List.of(),
                         result.getMergedStateFolder(),
@@ -601,14 +563,14 @@ public class SemanticMergeEngine {
             List<SemanticChangeLog.ChangeDto> allADtos,
             List<SemanticChangeLog.ChangeDto> allBDtos,
             Set<String> knownUuids,
-            Map<String, String> hidToUuid) throws IOException {
+            Map<String, Uuid> sourceUuids) throws IOException {
 
-        String uriPrefix = org.eclipse.emf.common.util.URI.createFileURI(
-                baseWorkDir.toAbsolutePath().toString()).toString();
-
-        InternalVirtualModel vsum = GitStateLoader.loadVsumFromDir(baseWorkDir, specs, interactionProvider, null);
+        InternalVirtualModel vsum = GitStateLoader.loadVsumFromDir(baseWorkDir, specs, interactionProvider);
+        ChangeReplayer replayer = new ChangeReplayer(vsum, baseWorkDir, sourceUuids);
 
         List<EChange<HierarchicalId>> allApplied = new ArrayList<>();
+        IndirectConflictTracker tracker = new IndirectConflictTracker();
+        List<MergeConflict> indirectConflicts = new ArrayList<>();
 
         Map<Integer, Set<String>> actualAReactionFP = new HashMap<>();
         Map<Integer, Set<String>> actualBReactionFP = new HashMap<>();
@@ -638,24 +600,15 @@ public class SemanticMergeEngine {
 
                 if (txnDtos.isEmpty()) continue;
 
-                txnDtos = ChangeDtoDeserializer.reorderContainmentInsertsAfterCreate(txnDtos);
-                ChangeDtoDeserializer deserializer = new ChangeDtoDeserializer(null, uriPrefix);
-                List<EChange<HierarchicalId>> txnChanges = deserializer.deserializeAll(txnDtos);
-                if (txnChanges.isEmpty()) continue;
-
-                DerivedChangeCapture derivedCapture = new DerivedChangeCapture();
-                vsum.addChangePropagationListener(derivedCapture);
-
-                replayChanges(vsum, txnChanges, hidToUuid);
-
-                vsum.removeChangePropagationListener(derivedCapture);
-                allApplied.addAll(txnChanges);
+                TrackedReplay replay = replayTracked(vsum, replayer, txnDtos,
+                        tracker, interleavingSide(fromA));
+                indirectConflicts.addAll(conflictsOf(replay.conflicts()));
+                allApplied.addAll(replay.changes());
 
                 // Record actual reaction footprint for this commit.
                 // Filter to only include elements with stable UUIDs from changelogs.
                 // Newly created elements get random UUIDs that differ per replay iteration.
-                Set<String> actualFP = extractFootprintsFromCapture(
-                        derivedCapture.getDerivedChanges(), vsum.getUuidResolver());
+                Set<String> actualFP = new HashSet<>(replay.consequentialFootprints());
                 actualFP.removeIf(fp -> {
                     String uuid = fp.contains("#") ? fp.substring(0, fp.indexOf('#')) : fp;
                     return !knownUuids.contains(uuid);
@@ -681,8 +634,18 @@ public class SemanticMergeEngine {
 
         vsum.dispose();
 
-        SemanticMergeResult result = SemanticMergeResult.success(allApplied, List.of(), baseWorkDir);
+        SemanticMergeResult result = indirectConflicts.isEmpty()
+                ? SemanticMergeResult.success(allApplied, List.of(), baseWorkDir)
+                : SemanticMergeResult.conflict(indirectConflicts);
         return new InterleavingReplayResult(result, actualAReactionFP, actualBReactionFP, false, null);
+    }
+
+    /**
+     * Branch A plays the ours role and branch B the theirs role in an interleaved merge,
+     * matching {@link GitMergeDriver}, which passes its ours/theirs commits as A/B.
+     */
+    private static IndirectConflictTracker.Side interleavingSide(boolean fromA) {
+        return fromA ? IndirectConflictTracker.Side.OURS : IndirectConflictTracker.Side.THEIRS;
     }
 
     private SemanticMergeResult mergeWithInterleavingEnumeration(
@@ -692,13 +655,14 @@ public class SemanticMergeEngine {
             List<SemanticChangeLog.ChangeDto> aDtos,
             List<SemanticChangeLog.ChangeDto> bDtos,
             int m, int n,
-            Map<String, String> hidToUuid) throws IOException {
+            Map<String, Uuid> sourceUuids) throws IOException {
 
         // Generate candidate orderings
         InterleavingGenerator generator = new InterleavingGenerator();
         List<List<Boolean>> orderings = generator.generate(m, n);
         LOGGER.info("[FALLBACK] Testing {} interleaving ordering(s)", orderings.size());
 
+        SemanticMergeResult firstIndirectConflict = null;
         for (int oi = 0; oi < orderings.size(); oi++) {
             List<Boolean> ordering = orderings.get(oi);
             LOGGER.info("[FALLBACK] Trying ordering {}/{}: {}", oi + 1, orderings.size(),
@@ -711,7 +675,7 @@ public class SemanticMergeEngine {
 
             SemanticMergeResult result = tryInterleaving(
                     tryDir, aTransactions, bTransactions, ordering,
-                    aDtos, bDtos, hidToUuid);
+                    aDtos, bDtos, sourceUuids);
 
             if (result == null) {
                 // Guard failure: this ordering makes some commit inapplicable -- skip it
@@ -729,6 +693,15 @@ public class SemanticMergeEngine {
                         result.getMergedStateFolder(),
                         SemanticMergeResult.MergeDirection.INTERLEAVED);
             }
+            if (firstIndirectConflict == null) {
+                firstIndirectConflict = result;
+            }
+        }
+
+        if (firstIndirectConflict != null) {
+            LOGGER.warn("[FALLBACK] Every applicable ordering has indirect conflicts");
+            MergeTracer.trace("[FALLBACK] Indirect conflicts in every applicable ordering → CONFLICT");
+            return firstIndirectConflict;
         }
 
         LOGGER.warn("[FALLBACK] No clean interleaving found -- escalating to INTERLEAVING_CONFLICT");
@@ -885,14 +858,14 @@ public class SemanticMergeEngine {
             List<Boolean> ordering,
             List<SemanticChangeLog.ChangeDto> allADtos,
             List<SemanticChangeLog.ChangeDto> allBDtos,
-            Map<String, String> hidToUuid) throws IOException {
+            Map<String, Uuid> sourceUuids) throws IOException {
 
-        String uriPrefix = org.eclipse.emf.common.util.URI.createFileURI(
-                baseWorkDir.toAbsolutePath().toString()).toString();
-
-        InternalVirtualModel vsum = GitStateLoader.loadVsumFromDir(baseWorkDir, specs, interactionProvider, null);
+        InternalVirtualModel vsum = GitStateLoader.loadVsumFromDir(baseWorkDir, specs, interactionProvider);
+        ChangeReplayer replayer = new ChangeReplayer(vsum, baseWorkDir, sourceUuids);
 
         List<EChange<HierarchicalId>> allApplied = new ArrayList<>();
+        IndirectConflictTracker tracker = new IndirectConflictTracker();
+        List<MergeConflict> indirectConflicts = new ArrayList<>();
         int aIdx = 0, bIdx = 0;
 
         try {
@@ -910,13 +883,10 @@ public class SemanticMergeEngine {
 
                 if (txnDtos.isEmpty()) continue;
 
-                txnDtos = ChangeDtoDeserializer.reorderContainmentInsertsAfterCreate(txnDtos);
-                ChangeDtoDeserializer deserializer = new ChangeDtoDeserializer(null, uriPrefix);
-                List<EChange<HierarchicalId>> txnChanges = deserializer.deserializeAll(txnDtos);
-                if (txnChanges.isEmpty()) continue;
-
-                replayChanges(vsum, txnChanges, hidToUuid);
-                allApplied.addAll(txnChanges);
+                TrackedReplay replay = replayTracked(vsum, replayer, txnDtos,
+                        tracker, interleavingSide(fromA));
+                indirectConflicts.addAll(conflictsOf(replay.conflicts()));
+                allApplied.addAll(replay.changes());
             }
         } catch (Exception e) {
             LOGGER.warn("[FALLBACK] Ordering {} is inapplicable (guard failure): {}",
@@ -926,7 +896,9 @@ public class SemanticMergeEngine {
         }
 
         vsum.dispose();
-        return SemanticMergeResult.success(allApplied, List.of(), baseWorkDir);
+        return indirectConflicts.isEmpty()
+                ? SemanticMergeResult.success(allApplied, List.of(), baseWorkDir)
+                : SemanticMergeResult.conflict(indirectConflicts);
     }
 
     /**
@@ -956,33 +928,8 @@ public class SemanticMergeEngine {
                 .collect(Collectors.joining(", ", "[", "]"));
     }
 
-    /**
-     * Checks whether the UUID-based direct conflict detection of {@link #merge} would report
-     * conflicts for the given commits, without replaying anything. Used by the caller to decide
-     * whether the engine has to be involved even though the changelog-level pre-check found none.
-     */
-    public boolean hasDirectConflicts(String baseSha, String oursSha, String theirsSha)
-            throws IOException, GitAPIException {
-        GitStateLoader loader = new GitStateLoader(repoRoot);
-        Path baseDir = GitStateLoader.createTempDir("conflict-check-base-");
-        Path theirsDir = GitStateLoader.createTempDir("conflict-check-theirs-");
-        Path oursDir = GitStateLoader.createTempDir("conflict-check-ours-");
-        loader.checkoutStateAtCommit(baseSha, baseDir);
-        loader.checkoutStateAtCommit(theirsSha, theirsDir);
-        loader.checkoutStateAtCommit(oursSha, oursDir);
-
-        Set<String> baseChangelogPaths = getChangelogRelativePaths(baseDir);
-        List<SemanticChangeLog.ChangeDto> oursDtos = loadAllDtosExcluding(oursDir, baseChangelogPaths);
-        List<SemanticChangeLog.ChangeDto> theirsDtos = loadAllDtosExcluding(theirsDir, baseChangelogPaths);
-        return !new UuidConflictDetector().detectConflicts(oursDtos, theirsDtos).isEmpty();
-    }
 
     public SemanticMergeResult merge(String baseSha, String oursSha, String theirsSha)
-            throws IOException, GitAPIException {
-        return merge(baseSha, oursSha, theirsSha, null, null);
-    }
-
-    public SemanticMergeResult merge(String baseSha, String oursSha, String theirsSha, String targetBranch, String sourceBranch)
             throws IOException, GitAPIException {
 
         LOGGER.info("Semantic merge: base={}, ours={}, theirs={}",
@@ -1020,10 +967,12 @@ public class SemanticMergeEngine {
         // when only one side actually changed an element relative to the base.
         phaseStart = System.nanoTime();
         Set<String> baseChangelogPaths = getChangelogRelativePaths(baseDir);
+        List<String> oursCommits = loader.commitsBetween(baseSha, oursSha);
+        List<String> theirsCommits = loader.commitsBetween(baseSha, theirsSha);
         List<SemanticChangeLog.ChangeDto> oursDtos =
-                loadAllDtosExcluding(oursDir, baseChangelogPaths);
+                loadAllDtosExcluding(oursDir, baseChangelogPaths, oursCommits);
         List<SemanticChangeLog.ChangeDto> theirsDtos =
-                loadAllDtosExcluding(theirsDir, baseChangelogPaths);
+                loadAllDtosExcluding(theirsDir, baseChangelogPaths, theirsCommits);
         dtoLoadingNanos = System.nanoTime() - phaseStart;
         LOGGER.info("Loaded {} ours DTOs, {} theirs DTOs", oursDtos.size(), theirsDtos.size());
         LOGGER.info("[TIMING] DTO loading: {} ms", dtoLoadingNanos / 1_000_000);
@@ -1058,6 +1007,8 @@ public class SemanticMergeEngine {
         phaseStart = System.nanoTime();
         List<MergeConflict> conflicts = List.of();
         List<ConflictResolution> resolutions = List.of();
+        OursResolutionFilter oursFilter = new OursResolutionFilter(List.of(), List.of());
+        List<String> elementsToRestore = List.of();
 
         if (!skipDirectConflictDetection) {
             UuidConflictDetector detector = new UuidConflictDetector();
@@ -1088,7 +1039,27 @@ public class SemanticMergeEngine {
                                     .total(totalNanosConflict));
                 }
                 resolutions = conflictResolutionProvider.resolve(conflicts);
-                theirsDtos = filterByResolutions(theirsDtos, conflicts, resolutions);
+                ConflictResolutions chosen = ConflictResolutions.of(conflicts, resolutions);
+                if (!chosen.unresolved().isEmpty()) {
+                    LOGGER.warn("Merge aborted: {} conflicts without a resolution",
+                            chosen.unresolved().size());
+                    conflictDetectionNanos = System.nanoTime() - phaseStart;
+                    return SemanticMergeResult.conflict(chosen.unresolved())
+                            .withTimingStats(new SemanticMergeResult.TimingStats()
+                                    .gitStateExtraction(gitStateExtractionNanos)
+                                    .dtoLoading(dtoLoadingNanos)
+                                    .conflictDetection(conflictDetectionNanos)
+                                    .total(System.nanoTime() - mergeStartNanos));
+                }
+                // OURS drops the source's side of a conflict; THEIRS of a DELETE_MODIFY conflict
+                // needs the element the target deleted, so it is brought back before replay.
+                oursFilter = new OursResolutionFilter(
+                        chosen.resolvedWith(ConflictResolution.Choice.OURS), theirsDtos);
+                theirsDtos = oursFilter.filter(theirsDtos);
+                elementsToRestore = chosen.resolvedWith(ConflictResolution.Choice.THEIRS).stream()
+                        .filter(c -> c.getType() == MergeConflict.ConflictType.DELETE_MODIFY)
+                        .map(MergeConflict::getElementUuid)
+                        .toList();
                 MergeTracer.trace("[CONFLICT] Conflicts resolved -- " + theirsDtos.size()
                         + " DTOs remaining to replay");
                 LOGGER.info("After conflict resolution: {} DTOs to replay", theirsDtos.size());
@@ -1101,46 +1072,53 @@ public class SemanticMergeEngine {
         // 4. Load changelog DTOs grouped by transaction for per-transaction replay.
         // Exclude base changelogs here too so we replay only the source branch's net changes.
         List<List<SemanticChangeLog.ChangeDto>> theirsTransactions =
-                loadTransactionsExcluding(theirsDir, baseChangelogPaths);
-        // Apply conflict resolution filtering to each transaction
-        if (!resolutions.isEmpty()) {
-            final var finalConflicts = conflicts;
-            final var finalResolutions = resolutions;
-            theirsTransactions = theirsTransactions.stream()
-                    .map(txn -> filterByResolutions(txn, finalConflicts, finalResolutions))
-                    .filter(txn -> !txn.isEmpty())
-                    .toList();
-        }
+                loadTransactionsExcluding(theirsDir, baseChangelogPaths, theirsCommits).stream()
+                        .map(oursFilter::filter)
+                        .filter(txn -> !txn.isEmpty())
+                        .toList();
 
-        // 5. Load target VSUM from ours state
-        InternalVirtualModel targetVsum = GitStateLoader.loadVsumFromDir(oursDir, specs, interactionProvider, targetBranch);
-        // Use EMF URI format for the target prefix (the deserializer extracts filename
-        // from source IDs and prepends this prefix)
-        String oursUriPrefix = org.eclipse.emf.common.util.URI.createFileURI(
-                oursDir.toAbsolutePath().toString()).toString();
+        // 5. Load target VSUM from ours state, and the base VSUM the target is compared with
+        InternalVirtualModel targetVsum = GitStateLoader.loadVsumFromDir(oursDir, specs, interactionProvider);
+        InternalVirtualModel baseVsum = GitStateLoader.loadVsumFromDir(baseDir, specs, interactionProvider);
+        ChangeReplayer replayer = new ChangeReplayer(targetVsum, oursDir, uuidsOfStates(theirsDir));
 
-        // 5b. Load base VSUM for USER_VS_DERIVED_WARNING comparison.
-        // We need base values to distinguish "unchanged base" from "derived by reactions on B".
-        // Only warn when B's value differs from the base (truly derived), not when it's unchanged.
-        InternalVirtualModel baseVsum = GitStateLoader.loadVsumFromDir(baseDir, specs, interactionProvider, null);
-        Map<String, EObject> baseUuidToElement = buildUuidMap(baseVsum);
-        baseVsum.dispose();
-
-        // 6. Replay each transaction separately (per-transaction restore/reactions)
-        //    After each transaction:
-        //    - Check indirect conflicts: derived(replay(A)) vs user(B)
-        //    - Check warnings: user(A) vs derived(B)
+        // 6. Replay each transaction separately (per-transaction restore/reactions),
+        //    tracking indirect conflicts between the target's writes and the replayed ones.
+        IndirectConflictTracker tracker = new IndirectConflictTracker();
         List<EChange<HierarchicalId>> allApplied = new ArrayList<>();
-        List<MergeConflict> indirectConflicts = new ArrayList<>();
-        List<MergeConflict> warnings = new ArrayList<>();
+        List<IndirectConflictTracker.IndirectConflict> indirectConflicts = new ArrayList<>();
+        List<ConflictResolution> indirectResolutions = List.of();
+        List<MergeConflict> blockingIndirect = List.of();
 
-        // Collect user-authored footprints from target branch for conflict/warning checks
-        Set<String> oursUserFootprints = collectUuidFootprints(oursDtos);
-
-        MergeTracer.trace("[REPLAY] Starting per-transaction replay ("
-                + theirsTransactions.size() + " transaction(s))");
         long replayPhaseStart = System.nanoTime();
         try {
+            try {
+                // 6a. Bring back the elements whose deletion on the target was overruled
+                if (!elementsToRestore.isEmpty()) {
+                    MergeTracer.trace("[RESTORE] Restoring " + elementsToRestore.size()
+                            + " element(s) deleted on the target branch");
+                    new DeletedElementRestorer(baseVsum, targetVsum).restore(elementsToRestore);
+                }
+
+                // 6b. Seed the indirect conflict tracker with the target branch's writes, which are
+                // already contained in the target state and therefore not replayed:
+                //  - original: features the target branch's user changed (its changelog footprints)
+                //  - consequential: features the source branch's user changes that the target
+                //    branch's Reactions derived, i.e. whose target value differs from the base value
+                Set<String> oursUserFootprints = collectUuidFootprints(oursDtos);
+                Set<String> theirsUserFootprints = collectUuidFootprints(theirsDtos);
+                oursUserFootprints.forEach(fp -> tracker.recordWrite(
+                        fp, IndirectConflictTracker.Side.OURS, IndirectConflictTracker.WriteKind.ORIGINAL));
+                derivedFootprints(minus(theirsUserFootprints, oursUserFootprints),
+                        buildUuidMap(targetVsum), buildUuidMap(baseVsum))
+                        .forEach(fp -> tracker.recordWrite(fp, IndirectConflictTracker.Side.OURS,
+                                IndirectConflictTracker.WriteKind.CONSEQUENTIAL));
+            } finally {
+                baseVsum.dispose();
+            }
+
+            MergeTracer.trace("[REPLAY] Starting per-transaction replay ("
+                    + theirsTransactions.size() + " transaction(s))");
             for (int i = 0; i < theirsTransactions.size(); i++) {
                 List<SemanticChangeLog.ChangeDto> txnDtos = theirsTransactions.get(i);
                 MergeTracer.trace("[REPLAY] ── Transaction " + (i + 1) + "/"
@@ -1149,112 +1127,43 @@ public class SemanticMergeEngine {
                     MergeTracer.trace("           replay: " + formatChangeDto(dto));
                 }
 
-                // Build UUID-string → EObject map from the VSUM's model elements.
-                // Used for element existence checks and value snapshots.
-                Map<String, EObject> uuidToElement = buildUuidMap(targetVsum);
-
-                // Check user(A) vs derived(B) warnings BEFORE replay:
-                // If this transaction's user changes target elements whose state on B
-                // is derived (not in oursDtos), that's a warning.
-                // Uses the loaded VSUM to check element existence (not just changelogs).
-                int warningsBefore = warnings.size();
-                warnings.addAll(detectUserVsDerivedWarnings(
-                        txnDtos, oursUserFootprints, uuidToElement, baseUuidToElement));
-                int newWarnings = warnings.size() - warningsBefore;
-                if (newWarnings > 0) {
-                    MergeTracer.trace("           [WARNING] " + newWarnings
-                            + " USER_VS_DERIVED_WARNING(s) detected before replay:");
-                    for (int w = warningsBefore; w < warnings.size(); w++) {
-                        MergeTracer.trace("             → " + formatConflict(warnings.get(w)));
-                    }
-                }
-
-                // Snapshot user(B) footprint values BEFORE replay for indirect conflict detection.
-                // After replay, any footprint whose value changed was overwritten by derived(A).
-                Map<String, Object> preReplayValues = snapshotUserFootprintValues(
-                        oursUserFootprints, uuidToElement);
-
-                // Guard: replay resolves elements positionally, so an attribute change on an element
-                // that existed in base but is gone on the target (deleted by a reaction, i.e. not in
-                // ours' user changes) would silently hit whatever element now occupies its position.
-                Set<String> oursDeletedUuids = collectDeletedUuids(oursDtos);
-                for (var dto : txnDtos) {
-                    if (dto.affectedElementUuid == null) continue;
-                    boolean attributeChange = "ReplaceSingleValuedEAttribute".equals(dto.changeType)
-                            || "InsertEAttributeValue".equals(dto.changeType)
-                            || "RemoveEAttributeValue".equals(dto.changeType);
-                    if (attributeChange
-                            && baseUuidToElement.containsKey(dto.affectedElementUuid)
-                            && !uuidToElement.containsKey(dto.affectedElementUuid)
-                            && !oursDeletedUuids.contains(dto.affectedElementUuid)) {
-                        throw new IllegalStateException("Cannot apply " + dto.changeType + " on '"
-                                + dto.featureName + "': element " + dto.affectedElementUuid
-                                + " was deleted on the target branch (derived deletion)");
-                    }
-                }
-
-                // Reorder each newly created element's containment insert to directly follow
-                // its create, before deriving anything else index-parallel from txnDtos (the
-                // affectedUuids list just below): see reorderContainmentInsertsAfterCreate's
-                // javadoc for why the reorder must happen on the DTOs, not after deserializing.
-                txnDtos = ChangeDtoDeserializer.reorderContainmentInsertsAfterCreate(txnDtos);
-
-                // Fresh deserializer per transaction (resets cache ID counter)
-                ChangeDtoDeserializer deserializer =
-                        new ChangeDtoDeserializer(null, oursUriPrefix);
-                List<EChange<HierarchicalId>> txnChanges = deserializer.deserializeAll(txnDtos);
-                if (txnChanges.isEmpty()) continue;
-
-                // Capture derived changes from this transaction's reactions
-                DerivedChangeCapture derivedCapture = new DerivedChangeCapture();
-                targetVsum.addChangePropagationListener(derivedCapture);
-
-                replayChanges(targetVsum, txnChanges, Map.of(),
-                        txnDtos.stream().map(d -> d.affectedElementUuid).toList());
-
-                targetVsum.removeChangePropagationListener(derivedCapture);
+                TrackedReplay replay = replayTracked(targetVsum, replayer, txnDtos,
+                        tracker, IndirectConflictTracker.Side.THEIRS);
+                List<EChange<HierarchicalId>> txnChanges = replay.changes();
+                List<IndirectConflictTracker.IndirectConflict> txnIndirect = replay.conflicts();
+                indirectConflicts.addAll(txnIndirect);
                 allApplied.addAll(txnChanges);
 
-                // Check indirect conflicts AFTER replay: derived(replay(A)) vs user(B)
-                // Two approaches -- PropagatedChange-based (existing) and snapshot-based (robust fallback):
-                List<MergeConflict> txnIndirect = detectIndirectConflicts(
-                        derivedCapture.getDerivedChanges(), oursDtos,
-                        targetVsum.getUuidResolver());
-
-                // Snapshot-based: compare pre/post replay values for user(B) footprints.
-                // Catches derived(A) overwrites that PropagatedChange misses.
-                Set<String> theirsDirectFootprints = collectUuidFootprints(txnDtos);
-                Map<String, EObject> postReplayMap = buildUuidMap(targetVsum);
-                Set<String> theirsDeletedUuids = collectDeletedUuids(txnDtos);
-                txnIndirect.addAll(detectIndirectConflictsViaSnapshot(
-                        preReplayValues, oursUserFootprints, theirsDirectFootprints,
-                        theirsDeletedUuids, postReplayMap));
-
-                // Deduplicate by footprint
-                int indirectBefore = indirectConflicts.size();
-                Set<String> seen = new HashSet<>();
-                for (MergeConflict ic : txnIndirect) {
-                    String key = ic.getElementUuid() + "#" + ic.getConflictingFeature();
-                    if (seen.add(key)) {
-                        indirectConflicts.add(ic);
-                    }
-                }
-                int newIndirect = indirectConflicts.size() - indirectBefore;
-                if (newIndirect > 0) {
-                    MergeTracer.trace("           [INDIRECT] " + newIndirect
-                            + " INDIRECT_CONFLICT(s) detected after replay:");
-                    for (int ic = indirectBefore; ic < indirectConflicts.size(); ic++) {
-                        MergeTracer.trace("             → " + formatConflict(indirectConflicts.get(ic)));
+                if (!txnIndirect.isEmpty()) {
+                    MergeTracer.trace("           [INDIRECT] " + txnIndirect.size()
+                            + " indirect conflict(s) detected after replay:");
+                    for (var ic : txnIndirect) {
+                        MergeTracer.trace("             → " + formatConflict(ic.conflict()));
                     }
                 }
                 MergeTracer.trace("           [REPLAY] Transaction " + (i + 1) + " complete -- "
                         + txnChanges.size() + " changes applied, "
-                        + newIndirect + " indirect conflict(s), "
-                        + newWarnings + " warning(s)");
+                        + txnIndirect.size() + " indirect conflict(s)");
 
-                LOGGER.info("Replayed transaction {}/{} ({} changes, {} indirect conflicts, {} warnings)",
+                LOGGER.info("Replayed transaction {}/{} ({} changes, {} indirect conflicts)",
                         i + 1, theirsTransactions.size(), txnChanges.size(),
-                        indirectConflicts.size(), warnings.size());
+                        indirectConflicts.size());
+            }
+
+            // 7. Indirect conflicts are blocking like direct ones: neither the original nor the
+            //    consequential change wins implicitly. With a provider, OURS restores the target's
+            //    value and THEIRS keeps the replayed value.
+            List<MergeConflict> indirect = conflictsOf(indirectConflicts);
+            if (conflictResolutionProvider == null) {
+                blockingIndirect = indirect;
+            } else if (!indirect.isEmpty()) {
+                indirectResolutions = conflictResolutionProvider.resolve(indirect);
+                ConflictResolutions chosenIndirect = ConflictResolutions.of(indirect, indirectResolutions);
+                blockingIndirect = chosenIndirect.unresolved();
+                if (blockingIndirect.isEmpty()) {
+                    FeatureValueRestorer.restore(targetVsum, valuesChosenAsOurs(indirectConflicts,
+                            chosenIndirect.resolvedWith(ConflictResolution.Choice.OURS)));
+                }
             }
         } catch (Exception e) {
             LOGGER.warn("Replay failed (guard failure -- element may have been deleted): {}",
@@ -1287,20 +1196,6 @@ public class SemanticMergeEngine {
 
         targetVsum.dispose();
 
-        if (!indirectConflicts.isEmpty()) {
-            LOGGER.warn("{} indirect conflict(s): derived(replay(A)) vs user(B)",
-                    indirectConflicts.size());
-        }
-        if (!warnings.isEmpty()) {
-            LOGGER.info("{} warning(s): user(A) vs derived(B)", warnings.size());
-        }
-
-        // Combine all warnings: user(A) vs derived(B) + indirect conflicts.
-        // Indirect conflicts are reported as warnings (non-blocking) in a directed merge
-        // because the merge direction (A→B) means A's changes take precedence.
-        List<MergeConflict> allWarnings = new ArrayList<>(warnings);
-        allWarnings.addAll(indirectConflicts);
-
         long totalNanos = System.nanoTime() - mergeStartNanos;
         long totalMs = totalNanos / 1_000_000;
         LOGGER.info("[TIMING] Total merge: {} ms", totalMs);
@@ -1313,514 +1208,127 @@ public class SemanticMergeEngine {
                 .replay(replayPhaseNanos)
                 .total(totalNanos);
 
+        if (!blockingIndirect.isEmpty()) {
+            LOGGER.warn("Merge blocked: {} indirect conflict(s)", blockingIndirect.size());
+            MergeTracer.trace("");
+            MergeTracer.section("MERGE RESULT: CONFLICT (" + blockingIndirect.size()
+                    + " indirect conflict(s), merge blocked)");
+            for (var conflict : blockingIndirect) {
+                MergeTracer.trace("      - " + formatConflict(conflict));
+            }
+            return SemanticMergeResult.conflict(blockingIndirect)
+                    .withTimingStats(timingStats);
+        }
+
+        List<ConflictResolution> allResolutions = new ArrayList<>(resolutions);
+        allResolutions.addAll(indirectResolutions);
+
         // Print final result summary
-        String statusStr = resolutions.isEmpty() ? "SUCCESS" : "SUCCESS_WITH_RESOLUTIONS";
+        String statusStr = allResolutions.isEmpty() ? "SUCCESS" : "SUCCESS_WITH_RESOLUTIONS";
         MergeTracer.trace("");
         MergeTracer.section("MERGE RESULT: " + statusStr);
         MergeTracer.trace("    Changes applied: " + allApplied.size());
-        MergeTracer.trace("    Warnings: " + allWarnings.size());
-        if (!allWarnings.isEmpty()) {
-            for (var w : allWarnings) {
-                MergeTracer.trace("      - " + formatConflict(w));
-            }
-        }
         MergeTracer.trace("    Conflicts: 0 (blocking)");
-        if (!resolutions.isEmpty()) {
-            MergeTracer.trace("    Resolutions applied: " + resolutions.size());
+        if (!allResolutions.isEmpty()) {
+            MergeTracer.trace("    Resolutions applied: " + allResolutions.size());
         }
         MergeTracer.trace("    Duration: " + totalMs + " ms");
 
-        if (!resolutions.isEmpty()) {
+        if (!allResolutions.isEmpty()) {
             return SemanticMergeResult.successWithResolutions(
-                    resolutions, allApplied, allWarnings, oursDir)
+                    allResolutions, allApplied, oursDir)
                     .withTimingStats(timingStats);
         }
-        return SemanticMergeResult.success(allApplied, allWarnings, oursDir)
+        return SemanticMergeResult.success(allApplied, oursDir)
                 .withTimingStats(timingStats);
     }
 
     /**
-     * Replays deserialized EChanges onto a target VSUM through a ChangeRecordingView.
+     * Replays one transaction and reports it to the indirect conflict tracker.
      *
-     * <p>Changes are applied using EMF's reflective API (eSet, eGet, list.add) rather
-     * than ApplyEChangeSwitch (which uses EMF Commands via EditingDomain). Direct
-     * reflective calls trigger EMF notifications on the objects' adapters, which the
-     * ChangeRecordingView's ChangeRecorder captures. ApplyEChangeSwitch uses ad-hoc
-     * EditingDomains that bypass the ResourceSet-level adapters.
-     *
-     * <p>The ChangeRecordingView captures EMF notifications, and {@code view.commitChanges()}
-     * propagates them through the reaction engine, enabling transitive propagation
-     * across coupled models.
+     * @return the footprints the transaction's Reactions wrote and the indirect conflicts it caused
      */
-    @SuppressWarnings("unchecked")
-    static void replayChanges(InternalVirtualModel targetVsum,
-                               List<EChange<HierarchicalId>> changes) {
-        replayChanges(targetVsum, changes, Map.of());
-    }
-
-    /**
-     * Replays changes with UUID-based fallback resolution.
-     *
-     * @param hidToUuidFallback mapping from normalized HierarchicalId string → UUID string,
-     *        built from the changelog's uuidMappings (reversed). Used when HierarchicalId
-     *        path resolution fails because the model structure changed during interleaving.
-     */
-    static void replayChanges(InternalVirtualModel targetVsum,
-                               List<EChange<HierarchicalId>> changes,
-                               Map<String, String> hidToUuidFallback) {
-        replayChanges(targetVsum, changes, hidToUuidFallback, null);
-    }
-
-    /**
-     * Replays changes with UUID-based fallback resolution and per-change UUID verification.
-     *
-     * @param affectedUuids UUID of the affected element of each change (parallel to {@code changes},
-     *        entries may be {@code null}); may itself be {@code null}. When the UUID is known on the
-     *        target, the element is resolved by UUID instead of by its (possibly shifted) position.
-     */
-    static void replayChanges(InternalVirtualModel targetVsum,
-                               List<EChange<HierarchicalId>> changes,
-                               Map<String, String> hidToUuidFallback,
-                               List<String> affectedUuids) {
-
-        // Create a ChangeRecordingView on all model objects
-        var selector = targetVsum.createSelector(
-                tools.vitruv.framework.views.ViewTypeFactory.createIdentityMappingViewType("merge-replay"));
-        targetVsum.getViewSourceModels().stream()
-                .flatMap(r -> r.getContents().stream())
-                .forEach(root -> selector.setSelected(root, true));
-        var view = selector.createView().withChangeRecordingTrait();
-
-        // Resolve HierarchicalIds using the view's ResourceSet
-        var rootObjs = view.getRootObjects(EObject.class);
-        if (rootObjs.isEmpty()) {
-            throw new IllegalStateException(
-                    "replayChanges: VSUM loaded from temp dir has no model root objects");
-        }
-        ResourceSet viewRs = rootObjs.iterator().next()
-                .eResource().getResourceSet();
-        var idResolver = tools.vitruv.change.atomic.hid.internal.HierarchicalIdResolver.create(viewRs);
-
-        // Build UUID-to-EObject fallback map: for each UUID string in the changelog,
-        // find the corresponding EObject in the current VSUM state.
-        // The view works on its own copy of the models: only changes applied to the view's
-        // elements are recorded and propagated, so the VSUM's elements must be translated to
-        // their counterparts in the view (identical resource URI and fragment at this point).
-        Map<String, EObject> uuidToElement = toViewElements(buildUuidMap(targetVsum), viewRs);
-        // Build HID-to-EObject fallback map: hid string → EObject via UUID bridge
-        Map<String, EObject> hidFallback = new HashMap<>();
-        // Reference changes carry the referenced element as its UUID string; make those resolvable.
-        hidFallback.putAll(uuidToElement);
-        for (var entry : hidToUuidFallback.entrySet()) {
-            String hidStr = entry.getKey();
-            String uuidStr = entry.getValue();
-            EObject element = uuidToElement.get(uuidStr);
-            if (element != null) {
-                hidFallback.put(hidStr, element);
-            }
-        }
-
-        // Cache ID remapping: the deserializer assigns placeholder cache IDs ("cache:/0", etc.)
-        // that may not match the HierarchicalIdResolver's internal cache ID counter.
-        // When CreateEObject is processed, we record placeholder → actual ID mapping,
-        // so subsequent InsertEReference can resolve the created element correctly.
-        Map<String, HierarchicalId> cacheIdRemap = new HashMap<>();
-
-        // Elements this transaction deletes that exist on the target (matched by UUID), and the
-        // UUIDs of elements it creates itself. Deleted elements are addressed by UUID only: their
-        // recorded placeholder IDs would otherwise collide with cache IDs of created elements.
-        List<EObject> deleteCandidates = new ArrayList<>();
-        Set<String> createdUuids = new HashSet<>();
-        if (affectedUuids != null) {
-            for (int i = 0; i < changes.size() && i < affectedUuids.size(); i++) {
-                String u = affectedUuids.get(i);
-                if (u == null) continue;
-                if (changes.get(i) instanceof tools.vitruv.change.atomic.eobject.CreateEObject<?>) {
-                    createdUuids.add(u);
-                } else if (changes.get(i) instanceof tools.vitruv.change.atomic.eobject.DeleteEObject<?>
-                        && uuidToElement.get(u) != null) {
-                    deleteCandidates.add(uuidToElement.get(u));
-                }
-            }
-        }
-
-        // Apply each change using EMF reflective API (triggers notifications for ChangeRecorder)
-        for (int ci = 0; ci < changes.size(); ci++) {
-            EChange<HierarchicalId> eChange = changes.get(ci);
-
-            if (eChange instanceof tools.vitruv.change.atomic.eobject.DeleteEObject<?>
-                    && affectedUuids != null && ci < affectedUuids.size() && affectedUuids.get(ci) != null
-                    && !uuidToElement.containsKey(affectedUuids.get(ci))
-                    && !createdUuids.contains(affectedUuids.get(ci))) {
-                MergeTracer.trace("           [REPLAY] skip delete of element not present on target: "
-                        + affectedUuids.get(ci));
-                continue;
-            }
-
-            // Resolve the affected element by UUID where possible: positional HierarchicalIds
-            // recorded on the source branch may point at a different element on the target.
-            List<String> uuidKeys = new ArrayList<>();
-            if (affectedUuids != null && ci < affectedUuids.size() && affectedUuids.get(ci) != null) {
-                EObject byUuid = uuidToElement.get(affectedUuids.get(ci));
-                HierarchicalId affectedHid = affectedElementHid(eChange);
-                if (byUuid != null && affectedHid != null) {
-                    String hidStr = affectedHid.getId();
-                    // Cache IDs belong to elements created during this replay -- except for deletes,
-                    // where the recorded ID is a stale placeholder and the UUID is authoritative.
-                    if (!hidStr.startsWith("cache:")
-                            || eChange instanceof tools.vitruv.change.atomic.eobject.DeleteEObject<?>) {
-                        hidFallback.put(hidStr, byUuid);
-                        uuidKeys.add(hidStr);
-                        // applyChangeReflectively looks the element up under its remapped cache ID
-                        String remappedStr = remapCacheId(affectedHid, cacheIdRemap).getId();
-                        if (!remappedStr.equals(hidStr)) {
-                            hidFallback.put(remappedStr, byUuid);
-                            uuidKeys.add(remappedStr);
-                        }
-                        if (hidStr.contains("#")) {
-                            String fragment = hidStr.substring(hidStr.indexOf('#') + 1);
-                            hidFallback.put(fragment, byUuid);
-                            uuidKeys.add(fragment);
-                        }
-                    }
-                }
-            }
-            try {
-                applyChangeReflectively(eChange, idResolver, hidFallback, cacheIdRemap, deleteCandidates);
-            } catch (Exception e) {
-                MergeTracer.trace("[REPLAY] Failed at change " + (ci + 1) + "/" + changes.size()
-                        + ": " + eChange.getClass().getSimpleName() + " -- " + e.getMessage());
-                throw e;
-            } finally {
-                // Positions are only valid for this one change; do not leak them into later ones.
-                uuidKeys.forEach(hidFallback::remove);
-            }
-        }
-
-        // Commit: ChangeRecordingView captured EMF notifications → propagateChange → reactions fire
+    private TrackedReplay replayTracked(InternalVirtualModel vsum,
+                                        ChangeReplayer replayer,
+                                        List<SemanticChangeLog.ChangeDto> transaction,
+                                        IndirectConflictTracker tracker,
+                                        IndirectConflictTracker.Side side) {
+        Map<String, Object> before = tracker.snapshotOpposing(side, buildUuidMap(vsum));
+        DerivedChangeCapture derivedCapture = new DerivedChangeCapture();
+        vsum.addChangePropagationListener(derivedCapture);
+        List<EChange<HierarchicalId>> changes;
         try {
-            view.commitChanges();
-        } catch (Exception e) {
-            MergeTracer.trace("[REPLAY] commitChanges failed: " + e.getClass().getSimpleName()
-                    + " -- " + e.getMessage());
-            throw e;
+            changes = replayer.replay(transaction);
+        } finally {
+            vsum.removeChangePropagationListener(derivedCapture);
         }
+        Set<String> consequentialFootprints = extractFootprintsFromCapture(
+                derivedCapture.getDerivedChanges(), vsum.getUuidResolver());
+        List<IndirectConflictTracker.IndirectConflict> conflicts = tracker.recordStep(
+                side, collectUuidFootprints(transaction), consequentialFootprints, before, buildUuidMap(vsum));
+        return new TrackedReplay(changes, consequentialFootprints, conflicts);
+    }
+
+    private record TrackedReplay(List<EChange<HierarchicalId>> changes,
+                                 Set<String> consequentialFootprints,
+                                 List<IndirectConflictTracker.IndirectConflict> conflicts) {}
+
+    private static List<MergeConflict> conflictsOf(
+            List<IndirectConflictTracker.IndirectConflict> indirectConflicts) {
+        return indirectConflicts.stream().map(IndirectConflictTracker.IndirectConflict::conflict).toList();
+    }
+
+    /** The overwritten target values of the indirect conflicts resolved with OURS. */
+    private static Map<String, Object> valuesChosenAsOurs(
+            List<IndirectConflictTracker.IndirectConflict> indirectConflicts,
+            List<MergeConflict> oursConflicts) {
+        Set<MergeConflict> chosen = new HashSet<>(oursConflicts);
+        Map<String, Object> values = new HashMap<>();
+        for (var ic : indirectConflicts) {
+            if (chosen.contains(ic.conflict())) {
+                values.put(ic.footprint(), ic.overwrittenValue());
+            }
+        }
+        return values;
     }
 
     /**
-     * Remaps a cache ID from the deserializer's placeholder to the resolver's actual ID.
-     * Non-cache IDs are returned unchanged.
+     * Returns the footprints whose value on the target differs from the base, i.e. that the
+     * target branch changed without a user change (only Reactions write them). Element values
+     * are compared by UUID because target and base are loaded into separate VSUMs.
      */
-    private static HierarchicalId remapCacheId(HierarchicalId hid, Map<String, HierarchicalId> cacheIdRemap) {
-        if (hid == null || cacheIdRemap == null || cacheIdRemap.isEmpty()) return hid;
-        HierarchicalId remapped = cacheIdRemap.get(hid.getId());
-        return remapped != null ? remapped : hid;
+    private static Set<String> derivedFootprints(Set<String> footprints,
+                                                 Map<String, EObject> targetElements,
+                                                 Map<String, EObject> baseElements) {
+        Map<EObject, String> targetUuids = invert(targetElements);
+        Map<EObject, String> baseUuids = invert(baseElements);
+        Set<String> derived = new HashSet<>();
+        for (String footprint : footprints) {
+            String[] parts = footprint.split("#", 2);
+            if (parts.length != 2) continue;
+            EObject onTarget = targetElements.get(parts[0]);
+            EObject onBase = baseElements.get(parts[0]);
+            if (onTarget == null || onBase == null) continue;
+            var targetFeature = onTarget.eClass().getEStructuralFeature(parts[1]);
+            var baseFeature = onBase.eClass().getEStructuralFeature(parts[1]);
+            if (targetFeature == null || baseFeature == null || targetFeature.isMany()) continue;
+            Object targetValue = onTarget.eGet(targetFeature);
+            Object baseValue = onBase.eGet(baseFeature);
+            if (!Objects.equals(identity(targetValue, targetUuids), identity(baseValue, baseUuids))) {
+                derived.add(footprint);
+            }
+        }
+        return derived;
     }
 
-    /**
-     * Resolves an element by HierarchicalId with UUID verification and fallback.
-     *
-     * <ol>
-     *   <li>Try HierarchicalId (positional path) resolution (fast path).</li>
-     *   <li>If the HID has a known UUID mapping, verify the resolved element's UUID matches.
-     *       If it doesn't (positional path pointed to wrong element due to model changes),
-     *       fall through to UUID fallback.</li>
-     *   <li>UUID fallback: look up the element directly by UUID from a prebuilt map.</li>
-     * </ol>
-     *
-     * @param hidFallback mapping from HierarchicalId string → EObject, built at replay time
-     *        by bridging the changelog's uuid→hid mapping with the VSUM's uuid→EObject mapping
-     */
-    private static EObject resolveElement(HierarchicalId hid,
-                                           tools.vitruv.change.atomic.hid.internal.HierarchicalIdResolver idResolver,
-                                           Map<String, EObject> hidFallback) {
-        if (hid == null) return null;
-        String hidStr = hid.getId();
-
-        // Determine the expected EObject from UUID (if available in fallback map).
-        // Try both the full HID string and the bare fragment, because changelog
-        // uuidMappings store bare fragments (e.g., "/0/@brakeComponents.2") while
-        // deserialized EChanges use full URIs (e.g., "file:///tmp/.../model#/0/@brakeComponents.2").
-        EObject expectedByUuid = null;
-        if (hidFallback != null) {
-            expectedByUuid = hidFallback.get(hidStr);
-            if (expectedByUuid == null && hidStr.contains("#")) {
-                String fragment = hidStr.substring(hidStr.indexOf('#') + 1);
-                expectedByUuid = hidFallback.get(fragment);
-            }
-        }
-
-        // Try HierarchicalId resolution first (fast path)
-        try {
-            EObject result = idResolver.getEObject(hid);
-            if (result != null) {
-                // Verify UUID match: if we know the expected element via UUID,
-                // check that the HID resolved to the same object
-                if (expectedByUuid != null && result != expectedByUuid) {
-
-                    return expectedByUuid;
-                }
-                return result;
-            }
-        } catch (Exception e) {
-            // Fall through to UUID fallback
-        }
-
-        // UUID fallback
-        if (expectedByUuid != null) {
-            return expectedByUuid;
-        }
-        return null;
+    private static Map<EObject, String> invert(Map<String, EObject> elementsByUuid) {
+        Map<EObject, String> uuids = new IdentityHashMap<>();
+        elementsByUuid.forEach((uuid, element) -> uuids.put(element, uuid));
+        return uuids;
     }
 
-    /**
-     * Translates a UUID → VSUM element map into a UUID → view element map. Must be called before
-     * any change is applied to the view, while resource URIs and fragments still coincide.
-     */
-    private static Map<String, EObject> toViewElements(Map<String, EObject> vsumElements, ResourceSet viewRs) {
-        Map<String, EObject> result = new HashMap<>();
-        for (Map.Entry<String, EObject> entry : vsumElements.entrySet()) {
-            EObject vsumElement = entry.getValue();
-            Resource vsumResource = vsumElement.eResource();
-            if (vsumResource == null) continue;
-            Resource viewResource = viewRs.getResource(vsumResource.getURI(), false);
-            if (viewResource == null) continue;
-            EObject viewElement = viewResource.getEObject(vsumResource.getURIFragment(vsumElement));
-            if (viewElement != null && viewElement.eClass() == vsumElement.eClass()) {
-                result.put(entry.getKey(), viewElement);
-            }
-        }
-        MergeTracer.trace("           [REPLAY] mapped " + result.size() + "/" + vsumElements.size()
-                + " target elements into the replay view");
-        return result;
-    }
-
-    /** Returns the HierarchicalId of the element a feature/delete change applies to, or null. */
-    private static HierarchicalId affectedElementHid(EChange<HierarchicalId> change) {
-        if (change instanceof tools.vitruv.change.atomic.feature.FeatureEChange<HierarchicalId, ?> fc) {
-            return fc.getAffectedElement();
-        }
-        if (change instanceof tools.vitruv.change.atomic.eobject.DeleteEObject<HierarchicalId> de) {
-            return de.getAffectedElement();
-        }
-        return null;
-    }
-
-    /**
-     * Applies a deserialized EChange to the view's model using EMF's reflective API.
-     * Direct calls to eSet/eGet/list.add trigger proper EMF notifications that the
-     * ChangeRecorder captures (unlike ApplyEChangeSwitch which uses EditingDomain Commands).
-     *
-     * <h4>Deletion handling</h4>
-     * <ul>
-     *   <li>{@code DeleteEObject}: Tolerates already-removed elements (returns silently).
-     *       This happens when a prior {@code RemoveEReference} in the same transaction
-     *       already detached the element from the containment tree.</li>
-     *   <li>{@code RemoveEReference}: Tolerates unresolvable containers (logs and returns).
-     *       The container may have been deleted by a cascade or prior change.</li>
-     *   <li>{@code ReplaceSingleValuedEAttribute}: Throws {@link IllegalStateException}
-     *       if the target element cannot be resolved; this is a guard failure indicating
-     *       the element was deleted on the target branch. The caller catches this and
-     *       reports a {@link MergeConflict.ConflictType#REPLAY_APPLICABILITY} conflict.</li>
-     * </ul>
-     */
-    @SuppressWarnings("unchecked")
-    private static void applyChangeReflectively(EChange<HierarchicalId> eChange,
-                                          tools.vitruv.change.atomic.hid.internal.HierarchicalIdResolver idResolver,
-                                          Map<String, EObject> hidFallback,
-                                          Map<String, HierarchicalId> cacheIdRemap,
-                                          List<EObject> deleteCandidates) {
-        if (eChange instanceof tools.vitruv.change.atomic.eobject.CreateEObject<HierarchicalId> ce) {
-            EObject created = EcoreUtil.create(ce.getAffectedEObjectType());
-            HierarchicalId assignedId = idResolver.getAndUpdateId(created);
-            // Record the mapping from the deserializer's placeholder cache ID
-            // to the resolver's actual cache ID
-            HierarchicalId placeholderId = ce.getAffectedElement();
-            if (placeholderId != null && placeholderId.isCache()
-                    && !placeholderId.equals(assignedId)) {
-                cacheIdRemap.put(placeholderId.getId(), assignedId);
-            }
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.feature.reference.InsertEReference<HierarchicalId> ir) {
-            EObject container = resolveElement(remapCacheId(ir.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            EObject newElement = resolveElement(remapCacheId(ir.getNewValue(), cacheIdRemap), idResolver, hidFallback);
-            var list = (List<EObject>) container.eGet(ir.getAffectedFeature());
-            // Set-based semantics: always append, ignore recorded index.
-            // Multi-valued features are treated as sets for merge purposes.
-            list.add(newElement);
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.feature.reference.ReplaceSingleValuedEReference<HierarchicalId> rsr) {
-            EObject element = resolveElement(remapCacheId(rsr.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            if (element == null) {
-                // The element holding the reference may already be gone (deleted or cascaded).
-                LOGGER.debug("ReplaceSingleValuedEReference: element not resolvable (may be deleted): {}",
-                        rsr.getAffectedElement());
-            } else {
-                EObject newValue = null;
-                if (rsr.getNewValue() != null) {
-                    newValue = resolveElement(remapCacheId(rsr.getNewValue(), cacheIdRemap), idResolver, hidFallback);
-                    if (newValue == null) {
-                        throw new IllegalStateException("Cannot apply ReplaceSingleValuedEReference on '"
-                                + rsr.getAffectedFeature().getName() + "': new value not found for "
-                                + rsr.getNewValue());
-                    }
-                }
-                element.eSet(rsr.getAffectedFeature(), newValue);
-            }
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.feature.attribute.ReplaceSingleValuedEAttribute<HierarchicalId, ?> rsa) {
-            EObject element = resolveElement(remapCacheId(rsa.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            if (element == null) {
-                throw new IllegalStateException("Cannot apply ReplaceSingleValuedEAttribute: "
-                        + "element not found for " + rsa.getAffectedElement());
-            }
-            var feature = rsa.getAffectedFeature();
-            if (element.eClass().getEStructuralFeature(feature.getName()) == null) {
-                // Feature belongs to a subclass but element was resolved as parent type
-                // (e.g., BrakeCaliper.pistonDiameterInMM on a BrakeComponent).
-                // Treat as guard failure -- the element's concrete type differs in this state.
-                throw new IllegalStateException("Feature '" + feature.getName()
-                        + "' is not valid on " + element.eClass().getName()
-                        + " (expected " + feature.getEContainingClass().getName() + ")");
-            }
-            element.eSet(feature, rsa.getNewValue());
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.feature.reference.RemoveEReference<HierarchicalId> rr) {
-            // The recorded index is only meaningful in the source branch's own list at capture
-            // time. It can silently remove the wrong element on the target when list lengths or
-            // positions differ -- e.g. because some of the source's own removals earlier in this
-            // same transaction were filtered out by conflict resolution, so the target's list
-            // never shrank the way the source's did, shifting every later index. Removing by
-            // identity (resolved from the removed element's own UUID) avoids that entirely;
-            // the recorded index is used only as a last-resort fallback.
-            org.eclipse.emf.ecore.EReference ref = rr.getAffectedFeature();
-            HierarchicalId removedId = rr.getOldValue();
-            EObject container = resolveElement(remapCacheId(rr.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            if (container == null) {
-                LOGGER.debug("RemoveEReference: container not resolvable (may be deleted): {}",
-                        rr.getAffectedElement());
-                return;
-            }
-            var list = (List<EObject>) container.eGet(ref);
-
-            EObject removed = null;
-            if (removedId != null && !"unknown".equals(removedId.getId())) {
-                removed = resolveElement(remapCacheId(removedId, cacheIdRemap), idResolver, hidFallback);
-            }
-            if (removed == null && ref.isContainment()) {
-                // Removed element's UUID could not be recorded (it was already deleted at
-                // capture time): pair with a matching element this same transaction deletes
-                // from the same container/feature.
-                for (EObject c : deleteCandidates) {
-                    if (c.eContainer() == container && c.eContainmentFeature() == ref) {
-                        removed = c;
-                        break;
-                    }
-                }
-                if (removed != null) deleteCandidates.remove(removed);
-            }
-
-            if (removed != null) {
-                list.remove(removed);
-            } else if (removedId == null || "unknown".equals(removedId.getId())) {
-                MergeTracer.trace("           [REPLAY] skip index-based removal from '" + ref.getName()
-                        + "' (removed element unknown and no matching deleted element on target)");
-            } else if (rr.getIndex() >= 0 && rr.getIndex() < list.size()) {
-                // Fallback: the removed element's UUID is known but not resolvable on the target
-                // (e.g. a non-containment reference to an element outside this VSUM); use the
-                // recorded position as a best effort.
-                list.remove(rr.getIndex());
-            }
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.eobject.DeleteEObject<HierarchicalId> de) {
-            EObject element = resolveElement(remapCacheId(de.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            if (element != null && element.eResource() == null) {
-                // Already detached together with a removed ancestor; nothing left to delete.
-                LOGGER.debug("DeleteEObject: element already detached: {}", de.getAffectedElement());
-            } else if (element != null) {
-                EcoreUtil.remove(element);
-            } else {
-                LOGGER.debug("DeleteEObject: element not resolvable (already removed): {}",
-                        de.getAffectedElement());
-            }
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.feature.attribute.InsertEAttributeValue<HierarchicalId, ?> ia) {
-            EObject element = resolveElement(remapCacheId(ia.getAffectedElement(), cacheIdRemap), idResolver, hidFallback);
-            var list = (List<Object>) element.eGet(ia.getAffectedFeature());
-            // Set-based semantics: always append, ignore recorded index.
-            list.add(ia.getNewValue());
-
-        } else if (eChange instanceof tools.vitruv.change.atomic.root.InsertRootEObject<HierarchicalId> iro) {
-            EObject newRoot = resolveElement(remapCacheId(iro.getNewValue(), cacheIdRemap), idResolver, hidFallback);
-            // Set-based semantics: always append, ignore recorded index.
-            idResolver.getResource(org.eclipse.emf.common.util.URI.createURI(iro.getUri()))
-                    .getContents().add(newRoot);
-        }
-    }
-
-    /**
-     * Filters theirs' DTOs based on conflict resolutions.
-     * For OURS choice: remove the conflicting theirs DTO.
-     * For THEIRS choice: keep it (will be replayed).
-     *
-     * <p>For DELETE_MODIFY / MODIFY_DELETE conflicts, filtering is UUID-only
-     * (not UUID+feature) because a deletion affects all features of an element.
-     * When OURS is chosen for a delete conflict, ALL DTOs referencing the
-     * conflicting UUID are dropped (the entire deletion or modification group).
-     */
-    private List<SemanticChangeLog.ChangeDto> filterByResolutions(
-            List<SemanticChangeLog.ChangeDto> theirsDtos,
-            List<MergeConflict> conflicts,
-            List<ConflictResolution> resolutions) {
-
-        // UUIDs where the user chose OURS -- these theirs DTOs should be skipped
-        Set<String> skipUuids = resolutions.stream()
-                .filter(r -> r.choice() == ConflictResolution.Choice.OURS)
-                .map(ConflictResolution::elementUuid)
-                .collect(Collectors.toSet());
-
-        // For MODIFY_MODIFY: filter by UUID+feature (only skip the conflicting feature)
-        Map<String, String> conflictFeatures = conflicts.stream()
-                .filter(c -> c.getConflictingFeature() != null)
-                .filter(c -> c.getType() == MergeConflict.ConflictType.MODIFY_MODIFY)
-                .collect(Collectors.toMap(
-                        c -> c.getElementUuid() + "#" + c.getConflictingFeature(),
-                        MergeConflict::getConflictingFeature,
-                        (a, b) -> a));
-
-        // For DELETE_MODIFY / MODIFY_DELETE: filter by UUID only (skip all DTOs for that element)
-        Set<String> deleteConflictUuids = conflicts.stream()
-                .filter(c -> c.getType() == MergeConflict.ConflictType.DELETE_MODIFY
-                        || c.getType() == MergeConflict.ConflictType.MODIFY_DELETE)
-                .map(MergeConflict::getElementUuid)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-
-        return theirsDtos.stream()
-                .filter(dto -> {
-                    // For delete conflicts resolved as OURS: skip every DTO that touches this
-                    // element's UUID -- not only its own DeleteEObject, but also cascade effects
-                    // of the deletion elsewhere in the model that reference the UUID as an
-                    // old/new reference value (e.g. the RemoveEReference that detaches it from
-                    // its container, or a ReplaceSingleValuedEReference/RemoveEReference that
-                    // nulls a cross-reference to it). Without this, the element itself survives
-                    // (its own delete is skipped) but ends up detached from its container or
-                    // still referenced from a nulled cross-reference, leaving the model
-                    // inconsistent (dangling / "not contained in a resource").
-                    for (String uuid : new String[] {dto.affectedElementUuid, dto.oldValueId, dto.newValueId}) {
-                        if (uuid != null && deleteConflictUuids.contains(uuid) && skipUuids.contains(uuid)) {
-                            return false;
-                        }
-                    }
-
-                    if (dto.affectedElementUuid == null) return true;
-
-                    // For MODIFY_MODIFY conflicts resolved as OURS: skip only matching feature
-                    String key = dto.affectedElementUuid + "#" + dto.featureName;
-                    return !(conflictFeatures.containsKey(key)
-                            && skipUuids.contains(dto.affectedElementUuid));
-                })
-                .toList();
+    private static Object identity(Object value, Map<EObject, String> uuids) {
+        return value instanceof EObject element ? uuids.get(element) : value;
     }
 
     /**
@@ -1842,8 +1350,8 @@ public class SemanticMergeEngine {
     }
 
     private List<SemanticChangeLog.ChangeDto> loadAllDtosExcluding(
-            Path dir, Set<String> excludedRelPaths) throws IOException {
-        return loadTransactionsExcluding(dir, excludedRelPaths).stream()
+            Path dir, Set<String> excludedRelPaths, List<String> commitOrder) throws IOException {
+        return loadTransactionsExcluding(dir, excludedRelPaths, commitOrder).stream()
                 .flatMap(List::stream).toList();
     }
 
@@ -1857,7 +1365,7 @@ public class SemanticMergeEngine {
      * order can place a rename commit before the create commit it depends on.
      */
     private List<List<SemanticChangeLog.ChangeDto>> loadTransactionsExcluding(
-            Path dir, Set<String> excludedRelPaths) throws IOException {
+            Path dir, Set<String> excludedRelPaths, List<String> commitOrder) throws IOException {
         Path changelogsRoot = dir.resolve(".vitruvius/changelogs");
         if (!Files.isDirectory(changelogsRoot)) return List.of();
         Gson gson = new GsonBuilder().create();
@@ -1885,7 +1393,7 @@ public class SemanticMergeEngine {
             }
         }
 
-        List<SemanticChangelogManager.ChangelogDocument> sorted = sortByAncestry(bySha);
+        List<SemanticChangelogManager.ChangelogDocument> sorted = sortByAncestry(bySha, commitOrder);
         sorted.addAll(noShaList);
 
         List<List<SemanticChangeLog.ChangeDto>> transactions = new ArrayList<>();
@@ -1903,21 +1411,19 @@ public class SemanticMergeEngine {
     }
 
     /**
-     * Sorts changelog documents by commit author timestamp (oldest first).
-     * This ensures earlier commits (e.g., CREATE) are replayed before later
-     * ones (e.g., RENAME). Using author date instead of {@code parentShas}
-     * avoids mismatch caused by auto-changelog commits interleaved between
-     * user commits in the git graph: parentShas in the changelog doc point
-     * to auto-changelog SHAs that are not keys in our map, making
-     * parentSha-based topological sort unreliable.
-     *
-     * <p>ISO-8601 date strings (e.g., "2026-05-24T22:37:00") sort correctly
-     * lexicographically, so a plain string comparison gives chronological order.
+     * Sorts changelog documents so that earlier commits (e.g., CREATE) are replayed before later
+     * ones (e.g., RENAME). Documents of the branch's own commits follow {@code commitOrder}, the
+     * branch's commits in git ancestry order. The {@code parentShas} in the changelog doc cannot
+     * be used for this: they point to auto-changelog commits that are not keys in our map.
+     * Documents of other commits come first, by author date: ISO-8601 date strings (e.g.,
+     * "2026-05-24T22:37:00") sort correctly lexicographically, but only to the second.
      */
     private static List<SemanticChangelogManager.ChangelogDocument> sortByAncestry(
-            Map<String, SemanticChangelogManager.ChangelogDocument> bySha) {
+            Map<String, SemanticChangelogManager.ChangelogDocument> bySha, List<String> commitOrder) {
+        Comparator<SemanticChangelogManager.ChangelogDocument> byCommitOrder =
+                Comparator.comparingInt(doc -> commitOrder.indexOf(doc.commit.sha));
         return bySha.values().stream()
-                .sorted(Comparator.comparing(doc -> {
+                .sorted(byCommitOrder.thenComparing(doc -> {
                     if (doc.commit != null && doc.commit.author != null
                             && doc.commit.author.date != null) {
                         return doc.commit.author.date;
@@ -1925,112 +1431,6 @@ public class SemanticMergeEngine {
                     return "";
                 }))
                 .collect(Collectors.toList());
-    }
-
-    private List<SemanticChangeLog.ChangeDto> loadAllDtosFromDir(Path dir) throws IOException {
-        return loadTransactionsFromDir(dir).stream().flatMap(List::stream).toList();
-    }
-
-    /**
-     * Loads changelog DTOs grouped by transaction (one list per changelog file) from our
-     * JSON format stored at {@code .vitruvius/changelogs/{branch}/json/{sha7}.json}.
-     *
-     * <p>Each file represents one user commit = one transaction. The method walks all
-     * {@code json/} subdirectories under {@code .vitruvius/changelogs/} so it works
-     * regardless of the branch name.
-     *
-     * <p>Documents are sorted by git ancestry (parents before children) so that replay
-     * always processes earlier commits (e.g., creates) before later ones (e.g., renames).
-     */
-    private List<List<SemanticChangeLog.ChangeDto>> loadTransactionsFromDir(Path dir) throws IOException {
-        Path changelogsRoot = dir.resolve(".vitruvius/changelogs");
-        if (!Files.isDirectory(changelogsRoot)) return List.of();
-        Gson gson = new GsonBuilder().create();
-
-        Map<String, SemanticChangelogManager.ChangelogDocument> bySha = new LinkedHashMap<>();
-        List<SemanticChangelogManager.ChangelogDocument> noShaList = new ArrayList<>();
-
-        try (Stream<Path> stream = Files.walk(changelogsRoot)
-                .filter(p -> p.toString().endsWith(".json"))
-                .filter(p -> p.getParent() != null
-                        && "json".equals(p.getParent().getFileName().toString()))) {
-            for (Path jsonFile : stream.toList()) {
-                String json = Files.readString(jsonFile);
-                SemanticChangelogManager.ChangelogDocument doc =
-                        gson.fromJson(json, SemanticChangelogManager.ChangelogDocument.class);
-                if (doc == null || doc.fileChanges == null) continue;
-                String fullSha = (doc.commit != null) ? doc.commit.sha : null;
-                if (fullSha != null) {
-                    bySha.put(fullSha, doc);
-                } else {
-                    noShaList.add(doc);
-                }
-            }
-        }
-
-        List<SemanticChangelogManager.ChangelogDocument> sorted = sortByAncestry(bySha);
-        sorted.addAll(noShaList);
-
-        List<List<SemanticChangeLog.ChangeDto>> transactions = new ArrayList<>();
-        for (SemanticChangelogManager.ChangelogDocument doc : sorted) {
-            List<SemanticChangeLog.ChangeDto> dtos = new ArrayList<>();
-            for (SemanticChangelogManager.ChangelogDocument.FileChangeInfo fc : doc.fileChanges) {
-                if (fc.semanticChanges == null) continue;
-                for (SemanticChangeEntry entry : fc.semanticChanges) {
-                    dtos.add(SemanticChangeEntryToChangeDtoConverter.convert(entry));
-                }
-            }
-            if (!dtos.isEmpty()) transactions.add(dtos);
-        }
-        return transactions;
-    }
-
-    /**
-     * Loads all UUID to HierarchicalId mappings from our changelog format.
-     * Since each {@link SemanticChangeEntry} carries both {@code elementUuid} and
-     * {@code hierarchicalId}, the mapping is derived directly from the entries.
-     */
-    private Map<String, String> loadUuidMappingsFromDir(Path dir) throws IOException {
-        Path changelogsRoot = dir.resolve(".vitruvius/changelogs");
-        if (!Files.isDirectory(changelogsRoot)) {
-            return Map.of();
-        }
-        Gson gson = new GsonBuilder().create();
-        Map<String, String> allMappings = new HashMap<>();
-
-        try (Stream<Path> jsonFiles = Files.walk(changelogsRoot)
-                .filter(p -> p.toString().endsWith(".json"))
-                .filter(p -> p.getParent() != null
-                        && "json".equals(p.getParent().getFileName().toString()))) {
-
-            for (Path jsonFile : jsonFiles.toList()) {
-                String json = Files.readString(jsonFile);
-                SemanticChangelogManager.ChangelogDocument doc =
-                        gson.fromJson(json, SemanticChangelogManager.ChangelogDocument.class);
-                if (doc == null || doc.fileChanges == null) continue;
-
-                for (SemanticChangelogManager.ChangelogDocument.FileChangeInfo fc : doc.fileChanges) {
-                    if (fc.semanticChanges == null) continue;
-                    for (SemanticChangeEntry entry : fc.semanticChanges) {
-                        if (entry.getElementUuid() != null && entry.getHierarchicalId() != null) {
-                            allMappings.put(entry.getElementUuid(), entry.getHierarchicalId());
-                        }
-                    }
-                }
-            }
-        }
-        return allMappings;
-    }
-
-    /**
-     * Reverses a UUID→HierarchicalId mapping to HierarchicalId→UUID.
-     */
-    private static Map<String, String> reverseUuidMappings(Map<String, String> uuidToHid) {
-        Map<String, String> hidToUuid = new HashMap<>();
-        for (var entry : uuidToHid.entrySet()) {
-            hidToUuid.put(entry.getValue(), entry.getKey());
-        }
-        return hidToUuid;
     }
 
     /**
@@ -2077,133 +1477,25 @@ public class SemanticMergeEngine {
     }
 
     /**
-     * Detects indirect conflicts: derived(replay(A)) vs user(B).
-     *
-     * <p>After replaying a source transaction, reactions (restore) produce consequential
-     * changes. If any of those derived changes modify an element+feature that the target
-     * branch's user explicitly changed, that's an indirect conflict.
-     *
-     * <p>Uses the VSUM's UuidResolver to get per-element UUIDs for the derived changes,
-     * enabling precise element-level (not type-level) conflict detection.
-     *
-     * <p>Implements Section 7.3 of the formalization.
+     * The UUIDs of the elements in the given branch states, keyed by their string form. The replay
+     * gives an element it creates the UUID the element has on its branch.
      */
-    private List<MergeConflict> detectIndirectConflicts(
-            List<PropagatedChange> derivedChanges,
-            List<SemanticChangeLog.ChangeDto> oursDtos,
-            tools.vitruv.change.atomic.uuid.UuidResolver uuidResolver) {
-
-        List<MergeConflict> conflicts = new ArrayList<>();
-
-        // Build target-branch user footprints: UUID#feature
-        Set<String> oursUserFootprints = collectUuidFootprints(oursDtos);
-        if (oursUserFootprints.isEmpty()) return conflicts;
-
-        // Extract derived footprints using UuidResolver for per-element identity
-        for (PropagatedChange pc : derivedChanges) {
-            VitruviusChange<EObject> consequential = pc.getConsequentialChanges();
-            if (consequential == null || !consequential.containsConcreteChange()) continue;
-
-            for (EChange<EObject> ec : consequential.getEChanges()) {
-                if (!(ec instanceof tools.vitruv.change.atomic.feature.FeatureEChange<EObject, ?> fc))
-                    continue;
-                EObject element = fc.getAffectedElement();
-                String featureName = fc.getAffectedFeature() != null
-                        ? fc.getAffectedFeature().getName() : null;
-                if (element == null || featureName == null) continue;
-
-                // Resolve the element's UUID for per-element matching
-                String uuid;
-                try {
-                    uuid = uuidResolver.getUuid(element).toString();
-                } catch (IllegalStateException e) {
-                    continue; // element not in UUID resolver (e.g., newly created by reaction)
+    private Map<String, Uuid> uuidsOfStates(Path... stateDirs) throws IOException {
+        Map<String, Uuid> uuids = new HashMap<>();
+        for (Path stateDir : stateDirs) {
+            InternalVirtualModel stateVsum =
+                    GitStateLoader.loadVsumFromDir(stateDir, List.of(), interactionProvider);
+            try {
+                UuidResolver resolver = stateVsum.getUuidResolver();
+                for (EObject element : buildUuidMap(stateVsum).values()) {
+                    Uuid uuid = resolver.getUuid(element);
+                    uuids.put(uuid.toString(), uuid);
                 }
-
-                String footprint = uuid + "#" + featureName;
-                if (oursUserFootprints.contains(footprint)) {
-                    conflicts.add(new MergeConflict(
-                            uuid, MergeConflict.ConflictType.INDIRECT_CONFLICT,
-                            uuid, featureName, null, null, null));
-                    LOGGER.warn("Indirect conflict: derived change from replay " +
-                            "overwrites user change on target: uuid={}, feature={}",
-                            uuid, featureName);
-                }
+            } finally {
+                stateVsum.dispose();
             }
         }
-        return conflicts;
-    }
-
-    /**
-     * Detects user(A) vs derived(B) warnings.
-     *
-     * <p>If a source transaction's user changes modify an element+feature that is NOT
-     * in the target branch's user-authored changes (i.e., the target state for that
-     * element+feature is derived, not user-authored), that's a warning.
-     *
-     * <p>Uses the loaded VSUM's UuidResolver to check element existence in the actual
-     * model state, not just the changelog DTOs. This correctly detects elements that
-     * were created by reactions (derived state) which don't appear in changelogs.
-     *
-     * <p>Policy: replay proceeds, source user intent wins, warning is recorded.
-     *
-     * <p>Implements Section 8.3 of the formalization.
-     */
-    private List<MergeConflict> detectUserVsDerivedWarnings(
-            List<SemanticChangeLog.ChangeDto> theirsTxnDtos,
-            Set<String> oursUserFootprints,
-            Map<String, EObject> uuidToElement,
-            Map<String, EObject> baseUuidToElement) {
-
-        List<MergeConflict> warnings = new ArrayList<>();
-
-        for (SemanticChangeLog.ChangeDto dto : theirsTxnDtos) {
-            if (dto.affectedElementUuid == null || dto.featureName == null) continue;
-
-            String footprint = dto.affectedElementUuid + "#" + dto.featureName;
-
-            // Skip if the footprint IS in ours user changes (that would be a direct conflict,
-            // already detected by UuidConflictDetector).
-            if (oursUserFootprints.contains(footprint)) continue;
-
-            // Check: does the element exist on the target branch's VSUM?
-            EObject elementOnB = uuidToElement.get(dto.affectedElementUuid);
-            if (elementOnB == null) continue;
-
-            // Compare B's value against the base value.
-            // Only warn if the value on B DIFFERS from the base -- meaning reactions on B
-            // actually derived a new value. If B's value equals the base, this is just
-            // an unchanged base value and A's change is a normal three-way merge application.
-            EObject elementOnBase = baseUuidToElement.get(dto.affectedElementUuid);
-            if (elementOnBase != null) {
-                var feature = elementOnB.eClass().getEStructuralFeature(dto.featureName);
-                if (feature != null) {
-                    Object valueOnB = elementOnB.eGet(feature);
-                    var baseFeature = elementOnBase.eClass().getEStructuralFeature(dto.featureName);
-                    Object valueOnBase = baseFeature != null ? elementOnBase.eGet(baseFeature) : null;
-                    if (java.util.Objects.equals(valueOnB, valueOnBase)) {
-                        continue;
-                    }
-                }
-            }
-            // Element doesn't exist in base (created by reactions on B) or value differs → warning
-            String oursValue = null;
-            var feature = elementOnB.eClass().getEStructuralFeature(dto.featureName);
-            if (feature != null) {
-                Object val = elementOnB.eGet(feature);
-                oursValue = val != null ? val.toString() : null;
-            }
-            warnings.add(new MergeConflict(
-                    dto.affectedElementUuid,
-                    MergeConflict.ConflictType.USER_VS_DERIVED_WARNING,
-                    dto.affectedElementUuid, dto.featureName,
-                    oursValue, null, String.valueOf(dto.newLiteralValue)));
-            LOGGER.info("Warning: user(A) overwrites derived(B) state: uuid={}, feature={}, "
-                    + "valueOnB={}, valueOnBase={}",
-                    dto.affectedElementUuid, dto.featureName, oursValue,
-                    elementOnBase != null ? "exists" : "absent");
-        }
-        return warnings;
+        return uuids;
     }
 
     /**
@@ -2211,7 +1503,7 @@ public class SemanticMergeEngine {
      * Used for element existence checks and value snapshots without needing to construct
      * package-private {@code Uuid} objects.
      */
-    private static Map<String, EObject> buildUuidMap(InternalVirtualModel vsum) {
+    static Map<String, EObject> buildUuidMap(InternalVirtualModel vsum) {
         Map<String, EObject> map = new java.util.HashMap<>();
         UuidResolver resolver = vsum.getUuidResolver();
         for (var sourceModel : vsum.getViewSourceModels()) {
@@ -2229,113 +1521,6 @@ public class SemanticMergeEngine {
             }
         }
         return map;
-    }
-
-    /**
-     * Snapshots the current values of all element+feature pairs in the user(B) footprints.
-     * Used for snapshot-based indirect conflict detection after replay.
-     */
-    private Map<String, Object> snapshotUserFootprintValues(
-            Set<String> userFootprints, Map<String, EObject> uuidToElement) {
-        Map<String, Object> snapshot = new java.util.HashMap<>();
-        for (String footprint : userFootprints) {
-            String[] parts = footprint.split("#", 2);
-            if (parts.length != 2) continue;
-            String uuid = parts[0];
-            String featureName = parts[1];
-            EObject element = uuidToElement.get(uuid);
-            if (element == null) continue;
-            var feature = element.eClass().getEStructuralFeature(featureName);
-            if (feature == null) continue;
-            Object value = element.eGet(feature);
-            snapshot.put(footprint, value);
-        }
-        return snapshot;
-    }
-
-    /**
-     * Detects indirect conflicts by comparing pre-replay snapshots with post-replay state.
-     *
-     * <p>If a user(B) footprint's value changed during replay, AND the change was not a
-     * direct user(A) change (i.e., it was caused by a reaction), then derived(replay(A))
-     * overwrote user(B)'s intent.
-     *
-     * <p>This is a robust fallback for cases where {@code PropagatedChange.getConsequentialChanges()}
-     * doesn't capture the derived changes properly.
-     *
-     * <p>Implements Section 8.4 of the formalization.
-     */
-    private List<MergeConflict> detectIndirectConflictsViaSnapshot(
-            Map<String, Object> preReplayValues,
-            Set<String> oursUserFootprints,
-            Set<String> theirsDirectFootprints,
-            Set<String> theirsDeletedUuids,
-            Map<String, EObject> uuidToElement) {
-
-        List<MergeConflict> conflicts = new ArrayList<>();
-
-        for (Map.Entry<String, Object> entry : preReplayValues.entrySet()) {
-            String footprint = entry.getKey();
-            Object oldValue = entry.getValue();
-
-            // Skip footprints that were directly changed by user(A) -- those are
-            // direct conflicts (already detected by UuidConflictDetector).
-            if (theirsDirectFootprints.contains(footprint)) continue;
-
-            String[] parts = footprint.split("#", 2);
-            if (parts.length != 2) continue;
-            String uuid = parts[0];
-            String featureName = parts[1];
-
-            EObject element = uuidToElement.get(uuid);
-            if (element == null) {
-                // The element existed before the replay (it has a snapshot) but is gone now.
-                // If theirs did not delete it directly, a reaction (derived(replay(A))) deleted
-                // an element that user(B) modified.
-                if (!theirsDeletedUuids.contains(uuid)) {
-                    conflicts.add(new MergeConflict(
-                            uuid, MergeConflict.ConflictType.INDIRECT_CONFLICT,
-                            uuid, featureName,
-                            String.valueOf(oldValue), String.valueOf(oldValue), null));
-                    LOGGER.warn("Indirect conflict (snapshot): derived(replay(A)) deleted "
-                            + "element modified by user(B): uuid={}, feature={}", uuid, featureName);
-                }
-                continue;
-            }
-            var feature = element.eClass().getEStructuralFeature(featureName);
-            if (feature == null) continue;
-            Object newValue = element.eGet(feature);
-
-            // Compare: if value changed, derived(A) overwrote user(B)
-            if (!java.util.Objects.equals(oldValue, newValue)) {
-                conflicts.add(new MergeConflict(
-                        uuid, MergeConflict.ConflictType.INDIRECT_CONFLICT,
-                        uuid, featureName,
-                        String.valueOf(oldValue), String.valueOf(oldValue),
-                        String.valueOf(newValue)));
-                LOGGER.warn("Indirect conflict (snapshot): derived(replay(A)) " +
-                        "changed user(B) value: uuid={}, feature={}, {} → {}",
-                        uuid, featureName, oldValue, newValue);
-            }
-        }
-        return conflicts;
-    }
-
-    /**
-     * Collects the UUIDs of all elements deleted directly (user-authored) in the given DTOs,
-     * including cascade-deleted children.
-     */
-    private static Set<String> collectDeletedUuids(List<SemanticChangeLog.ChangeDto> dtos) {
-        Set<String> uuids = new HashSet<>();
-        for (SemanticChangeLog.ChangeDto dto : dtos) {
-            if ("DeleteEObject".equals(dto.changeType) && dto.affectedElementUuid != null) {
-                uuids.add(dto.affectedElementUuid);
-            }
-            if (dto.cascadeDeletedUuids != null) {
-                uuids.addAll(dto.cascadeDeletedUuids);
-            }
-        }
-        return uuids;
     }
 
     // Trace formatting helpers
@@ -2385,11 +1570,10 @@ public class SemanticMergeEngine {
                     + (conflict.getElementUuid() != null ? " [uuid=" + shortenUuid(conflict.getElementUuid()) + "]" : "");
             case INDIRECT_CONFLICT -> "INDIRECT_CONFLICT: derived change overwrites user change on feature '"
                     + conflict.getConflictingFeature() + "'"
-                    + (conflict.getOursValue() != null ? " (was: " + conflict.getOursValue()
-                            + " → became: " + conflict.getTheirsValue() + ")" : "");
-            case USER_VS_DERIVED_WARNING -> "USER_VS_DERIVED_WARNING: user(source) overwrites derived(target) on feature '"
+                    + " (ours: " + conflict.getOursValue() + ", theirs: " + conflict.getTheirsValue() + ")";
+            case USER_VS_DERIVED_CONFLICT -> "USER_VS_DERIVED_CONFLICT: user change overwrites derived change on feature '"
                     + conflict.getConflictingFeature() + "'"
-                    + (conflict.getTheirsValue() != null ? " → " + conflict.getTheirsValue() : "");
+                    + " (ours: " + conflict.getOursValue() + ", theirs: " + conflict.getTheirsValue() + ")";
             case BIDIRECTIONAL_INDIRECT_CONFLICT -> "BIDIRECTIONAL_INDIRECT_CONFLICT on feature '"
                     + conflict.getConflictingFeature() + "': both directions have indirect conflicts";
             case INTERLEAVING_CONFLICT -> "INTERLEAVING_CONFLICT on feature '"

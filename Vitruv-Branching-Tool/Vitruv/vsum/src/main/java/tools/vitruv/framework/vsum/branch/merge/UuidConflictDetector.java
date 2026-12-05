@@ -21,11 +21,18 @@ import tools.vitruv.framework.vsum.branch.merge.SemanticChangeLog.ChangeDto;
  *
  * <p>Conflict rules:
  * <ul>
- *   <li>Both branches modify the same attribute of the same element (by UUID) → MODIFY_MODIFY</li>
- *   <li>One branch deletes an element, the other modifies it → DELETE_MODIFY / MODIFY_DELETE</li>
+ *   <li>Both branches set the same single-valued attribute or reference of the same element
+ *       (by UUID) to different values → MODIFY_MODIFY</li>
+ *   <li>One branch adds an element to a multi-valued reference, the other removes the same
+ *       element from it → MODIFY_MODIFY</li>
+ *   <li>One branch deletes an element, the other modifies it or makes another element refer
+ *       to it → DELETE_MODIFY / MODIFY_DELETE</li>
  *   <li>Both branches add new elements (different UUIDs) → NOT a conflict</li>
  *   <li>Both branches insert into the same list → NOT a conflict (additive)</li>
  * </ul>
+ *
+ * <p>Reference values are compared by the UUID of the referenced element, attribute values by
+ * their literal value. Every conflict is identified by the UUID of its element.
  *
  * <h3>Deletion detection</h3>
  * "Deleted" UUIDs are extracted from three sources:
@@ -79,22 +86,37 @@ public class UuidConflictDetector {
             ChangeDto ours = oursModifications.get(key);
             ChangeDto theirs = theirsModifications.get(key);
 
-            Object oursValue = "ReplaceSingleValuedEReference".equals(ours.changeType) ? ours.newValueId : ours.newLiteralValue;
-            Object theirsValue = "ReplaceSingleValuedEReference".equals(theirs.changeType) ? theirs.newValueId : theirs.newLiteralValue;
-
-            // Check if they set different values
-            if (!Objects.equals(oursValue, theirsValue)) {
+            // If same value → both made identical change, no conflict
+            if (!Objects.equals(ours.writtenValue(), theirs.writtenValue())) {
                 String uuid = ours.affectedElementUuid;
                 conflicts.add(new MergeConflict(
-                        ours.affectedElementId,
+                        uuid,
                         MergeConflict.ConflictType.MODIFY_MODIFY,
                         uuid, ours.featureName,
-                        String.valueOf(ours.oldLiteralValue),
-                        String.valueOf(ours.newLiteralValue),
-                        String.valueOf(theirs.newLiteralValue)
+                        ours.isReferenceChange() ? ours.oldValueId : String.valueOf(ours.oldLiteralValue),
+                        ours.writtenValue(),
+                        theirs.writtenValue()
                 ));
             }
-            // If same value → both made identical change, no conflict
+        }
+
+        // 1b. MODIFY_MODIFY: one branch adds an element to a reference list, the other removes it
+        Map<String, Set<String>> oursListOperations = extractListOperations(oursDtos);
+        Map<String, Set<String>> theirsListOperations = extractListOperations(theirsDtos);
+        Set<String> listConflicts = new HashSet<>();
+        for (Map.Entry<String, Set<String>> ours : oursListOperations.entrySet()) {
+            Set<String> theirs = theirsListOperations.get(ours.getKey());
+            if (theirs != null && !theirs.equals(ours.getValue())) {
+                listConflicts.add(ours.getKey());
+            }
+        }
+        for (String key : listConflicts) {
+            String[] parts = key.split("#", 3);
+            conflicts.add(new MergeConflict(
+                    parts[0],
+                    MergeConflict.ConflictType.MODIFY_MODIFY,
+                    parts[0], parts[1], null, parts[2], parts[2]
+            ));
         }
 
         // 2. DELETE_MODIFY: ours deleted, theirs modified
@@ -132,7 +154,6 @@ public class UuidConflictDetector {
 
     /**
      * Extracts single-valued attribute/reference modifications keyed by UUID+feature.
-     * Only ReplaceSingleValued changes can cause real MODIFY_MODIFY conflicts.
      */
     private Map<String, ChangeDto> extractModifications(List<ChangeDto> dtos) {
         Map<String, ChangeDto> mods = new HashMap<>();
@@ -144,6 +165,22 @@ public class UuidConflictDetector {
             }
         }
         return mods;
+    }
+
+    /**
+     * Groups the multi-valued reference changes by {@code uuid#feature#element} and records
+     * whether the element was inserted, removed, or both.
+     */
+    private Map<String, Set<String>> extractListOperations(List<ChangeDto> dtos) {
+        Map<String, Set<String>> operations = new HashMap<>();
+        for (ChangeDto dto : dtos) {
+            if (dto.affectedElementUuid == null || dto.featureName == null) continue;
+            String element = dto.listElement();
+            if (element == null) continue;
+            operations.computeIfAbsent(dto.affectedElementUuid + "#" + dto.featureName + "#" + element,
+                    key -> new HashSet<>()).add(dto.changeType);
+        }
+        return operations;
     }
 
     /**
@@ -188,13 +225,18 @@ public class UuidConflictDetector {
     }
 
     /**
-     * Extracts UUIDs of all elements modified by this branch (any change type except Create).
+     * Extracts UUIDs of all elements this branch depends on: the elements it modifies (any change
+     * type except Create and Delete) and the elements it makes other elements refer to.
      */
     private Set<String> extractModifiedUuids(List<ChangeDto> dtos) {
         Set<String> modified = new HashSet<>();
         for (ChangeDto dto : dtos) {
-            if (dto.affectedElementUuid != null && !"CreateEObject".equals(dto.changeType)) {
+            if (dto.affectedElementUuid != null && !"CreateEObject".equals(dto.changeType)
+                    && !"DeleteEObject".equals(dto.changeType)) {
                 modified.add(dto.affectedElementUuid);
+            }
+            if (dto.referencedElement() != null) {
+                modified.add(dto.referencedElement());
             }
         }
         return modified;

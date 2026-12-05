@@ -86,8 +86,9 @@ public class SemanticChangelogManager {
 
   /**
    * Writes the JSON changelog for the given commit using a {@link SemanticChangeBuffer.DrainResult}.
-   * The drain result provides both the accumulated changes and any pre-captured deletion UUID
-   * overrides so that deleted elements are recorded with their correct UUID rather than "unknown".
+   * The drain result provides both the accumulated changes and the UUIDs of the elements each
+   * change involves, so that deleted and detached elements are recorded with their correct UUID
+   * rather than "unknown".
    *
    * @param drainResult the result of {@link SemanticChangeBuffer#drainChanges()}, must not be null.
    */
@@ -119,7 +120,7 @@ public class SemanticChangelogManager {
 
     // Write JSON changelog
     EChangeToEntryConverter converter = new EChangeToEntryConverter(
-        uuidResolver, hidResolver, drainResult.deletionUuidOverrides());
+        uuidResolver, hidResolver, drainResult.elementUuids());
     ChangelogDocument document = buildDocument(
         commitSha, branch, author, authorDate, message, parentShas, changesByResource, converter);
 

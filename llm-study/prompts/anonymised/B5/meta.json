@@ -1,6 +1,6 @@
 {
  "case": "B5",
- "export": "exports/anonymised/B5/merge1",
+ "export": "exports/anonymised/B5/merge2",
  "status": "SUCCESS",
  "touched": [
   "P0035_ASM.diameter",

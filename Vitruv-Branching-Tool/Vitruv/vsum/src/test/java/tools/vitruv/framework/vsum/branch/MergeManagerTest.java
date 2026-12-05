@@ -74,6 +74,30 @@ class MergeManagerTest {
                         "source branch must be marked MERGED after successful merge");
             }
         }
+
+        @Test
+        @DisplayName("fast-forward merge commits the source's V-SUM data as the target's V-SUM data")
+        void fastForwardCommitsVsumState(@TempDir Path repoDir) throws Exception {
+            try (var git = initRepo(repoDir)) {
+                Files.createDirectories(repoDir.resolve(".vitruvius/vsum/master"));
+                Files.createDirectories(repoDir.resolve(".vitruvius/vsum/feature"));
+                commitFile(git, repoDir, ".vitruvius/vsum/master/uuid.uuid", "master-uuids", "master V-SUM");
+                git.branchCreate().setName("feature").call();
+                git.checkout().setName("feature").call();
+                commitFile(git, repoDir, ".vitruvius/vsum/feature/uuid.uuid", "feature-uuids", "feature V-SUM");
+                git.checkout().setName("master").call();
+
+                var result = new MergeManager(repoDir).merge("feature");
+
+                assertEquals(ModelMergeResult.MergeStatus.FAST_FORWARD, result.getStatus());
+                assertEquals(java.util.Set.of(), git.status().call().getUncommittedChanges(), "the V-SUM data must be committed");
+                git.checkout().setName("feature").call();
+                git.checkout().setName("master").call();
+                assertEquals("feature-uuids",
+                        Files.readString(repoDir.resolve(".vitruvius/vsum/master/uuid.uuid")),
+                        "the target's V-SUM data must survive switching branches");
+            }
+        }
     }
 
     @Nested

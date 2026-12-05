@@ -12,12 +12,8 @@ import org.apache.logging.log4j.Logger;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import tools.vitruv.change.atomic.EChange;
-import tools.vitruv.change.atomic.eobject.DeleteEObject;
 import tools.vitruv.change.atomic.eobject.EObjectExistenceEChange;
-import tools.vitruv.change.atomic.feature.reference.RemoveEReference;
-import tools.vitruv.change.atomic.feature.reference.ReplaceSingleValuedEReference;
 import tools.vitruv.change.atomic.feature.FeatureEChange;
-import tools.vitruv.change.atomic.root.RemoveRootEObject;
 import tools.vitruv.change.atomic.root.RootEChange;
 import tools.vitruv.change.atomic.uuid.Uuid;
 import tools.vitruv.change.composite.description.PropagatedChange;
@@ -72,25 +68,25 @@ public class SemanticChangeBuffer implements ChangePropagationListener {
 
   /**
    * Atomic result of a {@link #drainChanges()} call. Bundles the accumulated changes together
-   * with the pre-captured deletion UUID overrides so callers receive both atomically.
+   * with the UUIDs of the elements each change involves so callers receive both atomically.
    */
   public static class DrainResult {
     private final Map<String, List<EChange<EObject>>> changesByResource;
-    private final Map<EChange<EObject>, String> deletionUuidOverrides;
+    private final Map<EChange<EObject>, ChangeElementUuids> elementUuids;
 
     DrainResult(Map<String, List<EChange<EObject>>> changesByResource,
-        Map<EChange<EObject>, String> deletionUuidOverrides) {
+        Map<EChange<EObject>, ChangeElementUuids> elementUuids) {
       this.changesByResource = changesByResource;
-      this.deletionUuidOverrides = deletionUuidOverrides;
+      this.elementUuids = elementUuids;
     }
 
-    /** Convenience factory: wraps an existing map with an empty override map. */
+    /** Convenience factory: wraps an existing map without recorded element UUIDs. */
     public static DrainResult of(Map<String, List<EChange<EObject>>> changesByResource) {
       return new DrainResult(changesByResource, Map.of());
     }
 
     public Map<String, List<EChange<EObject>>> changesByResource() { return changesByResource; }
-    public Map<EChange<EObject>, String> deletionUuidOverrides() { return deletionUuidOverrides; }
+    public Map<EChange<EObject>, ChangeElementUuids> elementUuids() { return elementUuids; }
   }
 
   /**
@@ -106,16 +102,16 @@ public class SemanticChangeBuffer implements ChangePropagationListener {
 
   /**
    * Holds the UUID-form change between {@link #startedChangePropagation} and
-   * {@link #finishedChangePropagation} so we can extract deletion UUIDs before apply.
+   * {@link #finishedChangePropagation} so we can extract the element UUIDs before apply.
    */
   private VitruviusChange<Uuid> pendingUuidChange = null;
 
   /**
-   * Pre-captured UUID strings for deletion-type EChange instances, keyed by EChange instance
-   * identity. Populated during {@link #finishedChangePropagation} by correlating with
+   * The UUIDs of the elements each buffered EChange involves, keyed by EChange instance identity.
+   * Populated during {@link #finishedChangePropagation} by correlating with
    * {@link #pendingUuidChange}, and drained alongside {@link #changesByResource}.
    */
-  private final Map<EChange<EObject>, String> deletionUuidOverrides = new IdentityHashMap<>();
+  private final Map<EChange<EObject>, ChangeElementUuids> elementUuids = new IdentityHashMap<>();
 
   @Override
   public synchronized void startedChangePropagation(VitruviusChange<Uuid> changeToPropagate) {
@@ -165,50 +161,12 @@ public class SemanticChangeBuffer implements ChangePropagationListener {
       }
       for (EChange<EObject> eChange : eChanges) {
         if (uuidIdx < uuidFormChanges.size()) {
-          String preUuid = extractDeletionUuid(uuidFormChanges.get(uuidIdx));
-          if (preUuid != null) {
-            deletionUuidOverrides.put(eChange, preUuid);
-          }
+          elementUuids.put(eChange, ChangeElementUuids.of(uuidFormChanges.get(uuidIdx)));
         }
         uuidIdx++;
       }
       collectFromVitruviusChange(original);
     }
-  }
-
-  /**
-   * Extracts the UUID string of the element that this EChange&lt;Uuid&gt; removes from the
-   * model or from a reference, or returns null if the change does not remove anything.
-   *
-   * <p>Covers {@code DeleteEObject} and {@code RemoveRootEObject} (the element itself is
-   * unregistered from the UUID resolver after apply), and also {@code RemoveEReference} and
-   * a nulling {@code ReplaceSingleValuedEReference} (the removed/old-referenced element is not
-   * itself deregistered by these, but within a cascade delete -- e.g. {@code EcoreUtil.delete}
-   * -- its own {@code DeleteEObject} change is commonly applied earlier in the same batch,
-   * already deregistering it by the time these reference changes would otherwise be converted).
-   * Without this override, {@link EChangeToEntryConverter} cannot resolve the removed/old
-   * element's UUID for such changes and falls back to {@code "unknown"}, which then prevents
-   * merge-conflict filtering from recognizing that the change concerns that element.
-   */
-  @SuppressWarnings("unchecked")
-  private String extractDeletionUuid(EChange<Uuid> change) {
-    if (change instanceof DeleteEObject<?> && change instanceof EObjectExistenceEChange<?> e) {
-      Object affected = e.getAffectedElement();
-      return affected instanceof Uuid uuid ? uuid.toString() : null;
-    }
-    if (change instanceof RemoveRootEObject<?> r) {
-      Object oldVal = r.getOldValue();
-      return oldVal instanceof Uuid uuid ? uuid.toString() : null;
-    }
-    if (change instanceof RemoveEReference<?> rr) {
-      Object oldVal = rr.getOldValue();
-      return oldVal instanceof Uuid uuid ? uuid.toString() : null;
-    }
-    if (change instanceof ReplaceSingleValuedEReference<?> rsr) {
-      Object oldVal = rsr.getOldValue();
-      return oldVal instanceof Uuid uuid ? uuid.toString() : null;
-    }
-    return null;
   }
 
   /**
@@ -228,14 +186,14 @@ public class SemanticChangeBuffer implements ChangePropagationListener {
     int drained = totalChanges;
     totalChanges = 0;
 
-    Map<EChange<EObject>, String> overrideSnapshot = new IdentityHashMap<>(deletionUuidOverrides);
-    deletionUuidOverrides.clear();
+    Map<EChange<EObject>, ChangeElementUuids> uuidSnapshot = new IdentityHashMap<>(elementUuids);
+    elementUuids.clear();
 
-    LOGGER.info("Drained {} atomic change(s) from buffer for {} resource(s), "
-        + "{} deletion UUID override(s)", drained, snapshot.size(), overrideSnapshot.size());
+    LOGGER.info("Drained {} atomic change(s) from buffer for {} resource(s)",
+        drained, snapshot.size());
     return new DrainResult(
         Collections.unmodifiableMap(snapshot),
-        Collections.unmodifiableMap(overrideSnapshot));
+        Collections.unmodifiableMap(uuidSnapshot));
   }
 
   /**
@@ -258,7 +216,7 @@ public class SemanticChangeBuffer implements ChangePropagationListener {
     changesByResource.clear();
     int drained = totalChanges;
     totalChanges = 0;
-    deletionUuidOverrides.clear();
+    elementUuids.clear();
     LOGGER.info("Drained {} annotated change(s) from buffer for {} resource(s)",
         drained, snapshot.size());
     return Collections.unmodifiableMap(snapshot);

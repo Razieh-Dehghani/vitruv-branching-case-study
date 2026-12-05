@@ -64,7 +64,7 @@ class SemanticMergeResultTest {
     @Test
     @DisplayName("success with warnings stores the warnings list")
     void successWithWarnings() {
-        var w = new MergeConflict("id", MergeConflict.ConflictType.USER_VS_DERIVED_WARNING,
+        var w = new MergeConflict("id", MergeConflict.ConflictType.USER_VS_DERIVED_CONFLICT,
                 List.of(), List.of());
         var result = SemanticMergeResult.success(List.of(), List.of(w), MERGED_DIR);
 

@@ -5,6 +5,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.eclipse.emf.ecore.EObject;
@@ -30,10 +31,10 @@ import tools.vitruv.change.atomic.uuid.UuidResolver;
  * records suitable for JSON serialization in the semantic changelog.
  *
  * <p>Each EMF change subtype is mapped to a {@link SemanticChangeType}.
- * The UUID of each affected element is resolved via {@link UuidResolver}.
- * If UUID resolution fails for a given element (for example because the element has been deleted
- * and unregistered from the resolver), the entry is still produced but the {@code elementUuid}
- * field is set to {@code "unknown"} and a warning is logged.
+ * The UUIDs of the elements a change involves are taken from the {@link ChangeElementUuids}
+ * recorded when the change was propagated, and otherwise resolved via {@link UuidResolver}.
+ * If neither knows an element, the entry is still produced but the UUID is set to
+ * {@code "unknown"} and a warning is logged.
  *
  * <p>This class is stateless and thread-safe once constructed.
  */
@@ -51,11 +52,11 @@ public class EChangeToEntryConverter {
   private final HierarchicalIdResolver hierarchicalIdResolver;
 
   /**
-   * Pre-captured UUID strings for deletion-type EChange instances, keyed by EChange identity.
-   * Consulted as a fallback in {@link #resolveUuid(EObject, EChange)} when the element has
-   * already been unregistered from the UUID resolver after deletion.
+   * The UUIDs of the elements each change involves, keyed by EChange identity, recorded when the
+   * change was propagated. Preferred over the UUID resolver, which no longer knows elements the
+   * change deleted or detached.
    */
-  private final Map<EChange<EObject>, String> deletionUuidOverrides;
+  private final Map<EChange<EObject>, ChangeElementUuids> elementUuids;
 
   /**
    * Creates a converter that uses the given resolver for UUID lookups.
@@ -79,20 +80,20 @@ public class EChangeToEntryConverter {
   }
 
   /**
-   * Creates a converter with pre-captured deletion UUID overrides. Use this constructor when
-   * deletion UUIDs were captured before element removal (via {@link SemanticChangeBuffer}).
+   * Creates a converter with the element UUIDs recorded when the changes were propagated
+   * (via {@link SemanticChangeBuffer}).
    *
    * @param uuidResolver the UUID resolver to use, must not be null.
    * @param hierarchicalIdResolver the HierarchicalId resolver to use, or {@code null} to skip.
-   * @param deletionUuidOverrides pre-captured UUID strings keyed by EChange identity, or
-   *     {@code null} to disable override lookup.
+   * @param elementUuids the recorded element UUIDs keyed by EChange identity, or {@code null}
+   *     if none were recorded.
    */
   public EChangeToEntryConverter(UuidResolver uuidResolver,
       HierarchicalIdResolver hierarchicalIdResolver,
-      Map<EChange<EObject>, String> deletionUuidOverrides) {
+      Map<EChange<EObject>, ChangeElementUuids> elementUuids) {
     this.uuidResolver = checkNotNull(uuidResolver, "uuidResolver must not be null");
     this.hierarchicalIdResolver = hierarchicalIdResolver;
-    this.deletionUuidOverrides = deletionUuidOverrides != null ? deletionUuidOverrides : Map.of();
+    this.elementUuids = elementUuids != null ? elementUuids : Map.of();
   }
 
   /**
@@ -158,14 +159,13 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(type)
         .emfType(emfType)
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .hierarchicalId(resolveHierarchicalId(element))
         .changeOrigin("original")
         .build();
   }
 
-  @SuppressWarnings("unchecked")
   private SemanticChangeEntry handleDelete(DeleteEObject<?> change, int index) {
     EObject element = (EObject) change.getAffectedElement();
     List<String> cascadeUuids = collectCascadeUuids(element);
@@ -173,7 +173,7 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(SemanticChangeType.ELEMENT_DELETED)
         .emfType("DeleteEObject")
-        .elementUuid(resolveUuid(element, (EChange<EObject>) change))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .hierarchicalId(resolveHierarchicalId(element))
         .cascadeDeletedUuids(cascadeUuids.isEmpty() ? null : cascadeUuids)
@@ -225,7 +225,7 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(type)
         .emfType("ReplaceSingleValuedEAttribute")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
         .from(formatValue(oldValue))
@@ -246,7 +246,7 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(SemanticChangeType.ATTRIBUTE_VALUE_INSERTED)
         .emfType("InsertEAttributeValue")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
         .to(formatValue(newValue))
@@ -267,7 +267,7 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(SemanticChangeType.ATTRIBUTE_VALUE_REMOVED)
         .emfType("RemoveEAttributeValue")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
         .from(formatValue(oldValue))
@@ -286,8 +286,6 @@ public class EChangeToEntryConverter {
     EObject element = (EObject) change.getAffectedElement();
     EObject oldRef = (EObject) ((ReplaceSingleValuedEReference<Object>) change).getOldValue();
     EObject newRef = (EObject) ((ReplaceSingleValuedEReference<Object>) change).getNewValue();
-    @SuppressWarnings("unchecked")
-    EChange<EObject> untypedChange = (EChange<EObject>) change;
 
     SemanticChangeType type;
     if (oldRef == null && newRef != null) {
@@ -301,11 +299,11 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(type)
         .emfType("ReplaceSingleValuedEReference")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
-        .from(oldRef != null ? resolveUuid(oldRef, untypedChange) : null)
-        .to(newRef != null ? resolveUuid(newRef) : null)
+        .from(oldRef != null ? oldValueUuid(change, oldRef) : null)
+        .to(newRef != null ? newValueUuid(change, newRef) : null)
         .containerUuid(resolveContainerUuid(element))
         .hierarchicalId(resolveHierarchicalId(element))
         .changeOrigin("original")
@@ -318,13 +316,13 @@ public class EChangeToEntryConverter {
   private SemanticChangeEntry handleInsertReference(InsertEReference<?> change, int index) {
     EObject element = (EObject) change.getAffectedElement();
     EObject inserted = (EObject) ((InsertEReference<Object>) change).getNewValue();
-    String insertedUuid = inserted != null ? resolveUuid(inserted) : null;
+    String insertedUuid = inserted != null ? newValueUuid(change, inserted) : null;
 
     return SemanticChangeEntry.builder()
         .index(index)
         .changeType(SemanticChangeType.REFERENCE_VALUE_INSERTED)
         .emfType("InsertEReference")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
         .referencedElementUuid(insertedUuid)
@@ -340,15 +338,13 @@ public class EChangeToEntryConverter {
   private SemanticChangeEntry handleRemoveReference(RemoveEReference<?> change, int index) {
     EObject element = (EObject) change.getAffectedElement();
     EObject removed = (EObject) ((RemoveEReference<Object>) change).getOldValue();
-    @SuppressWarnings("unchecked")
-    EChange<EObject> untypedChange = (EChange<EObject>) change;
-    String removedUuid = removed != null ? resolveUuid(removed, untypedChange) : null;
+    String removedUuid = removed != null ? oldValueUuid(change, removed) : null;
 
     return SemanticChangeEntry.builder()
         .index(index)
         .changeType(SemanticChangeType.REFERENCE_VALUE_REMOVED)
         .emfType("RemoveEReference")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(affectedElementUuid(change, element))
         .eClass(formatEClass(element))
         .feature(featureName(change))
         .referencedElementUuid(removedUuid)
@@ -369,7 +365,7 @@ public class EChangeToEntryConverter {
         .index(index)
         .changeType(SemanticChangeType.ROOT_INSERTED)
         .emfType("InsertRootEObject")
-        .elementUuid(resolveUuid(element))
+        .elementUuid(newValueUuid(change, element))
         .eClass(formatEClass(element))
         .to(change.getUri())
         .hierarchicalId(resolveHierarchicalId(element))
@@ -377,14 +373,13 @@ public class EChangeToEntryConverter {
         .build();
   }
 
-  @SuppressWarnings("unchecked")
   private SemanticChangeEntry handleRemoveRoot(RemoveRootEObject<?> change, int index) {
     EObject element = (EObject) change.getOldValue();
     return SemanticChangeEntry.builder()
         .index(index)
         .changeType(SemanticChangeType.ROOT_REMOVED)
         .emfType("RemoveRootEObject")
-        .elementUuid(resolveUuid(element, (EChange<EObject>) change))
+        .elementUuid(oldValueUuid(change, element))
         .eClass(formatEClass(element))
         .from(change.getUri())
         .hierarchicalId(resolveHierarchicalId(element))
@@ -401,7 +396,7 @@ public class EChangeToEntryConverter {
     String eClass = null;
     if (change instanceof FeatureEChange<?, ?> f) {
       EObject element = (EObject) f.getAffectedElement();
-      uuid = resolveUuid(element);
+      uuid = affectedElementUuid(change, element);
       eClass = formatEClass(element);
     }
     return SemanticChangeEntry.builder()
@@ -416,10 +411,12 @@ public class EChangeToEntryConverter {
 
   /**
    * Resolves the {@link tools.vitruv.change.atomic.hid.HierarchicalId} string for the given
-   * element. Returns {@code null} if the resolver is not configured or resolution fails.
+   * element. Returns {@code null} if the resolver is not configured or resolution fails, and for
+   * an element outside any resource, such as a deleted one: it has no position in a model, and
+   * the resolver would only hand out a temporary cache id.
    */
   private String resolveHierarchicalId(EObject element) {
-    if (element == null || hierarchicalIdResolver == null) {
+    if (element == null || element.eResource() == null || hierarchicalIdResolver == null) {
       return null;
     }
     try {
@@ -459,37 +456,40 @@ public class EChangeToEntryConverter {
     return null;
   }
 
+  private String affectedElementUuid(EChange<?> change, EObject element) {
+    return recordedOrResolvedUuid(change, ChangeElementUuids::affectedElement, element);
+  }
+
+  private String oldValueUuid(EChange<?> change, EObject value) {
+    return recordedOrResolvedUuid(change, ChangeElementUuids::oldValue, value);
+  }
+
+  private String newValueUuid(EChange<?> change, EObject value) {
+    return recordedOrResolvedUuid(change, ChangeElementUuids::newValue, value);
+  }
+
+  /**
+   * The UUID recorded for the element in the given role of the change, or, if none was recorded,
+   * the UUID the resolver currently knows for it.
+   */
+  private String recordedOrResolvedUuid(EChange<?> change,
+      Function<ChangeElementUuids, String> role, EObject element) {
+    ChangeElementUuids recorded = elementUuids.get(change);
+    String uuid = recorded != null ? role.apply(recorded) : null;
+    return uuid != null ? uuid : resolveUuid(element);
+  }
+
   /**
    * Resolves the Vitruvius UUID string for the given EObject.
    * Returns {@code "unknown"} and logs a warning if resolution fails.
    */
   private String resolveUuid(EObject element) {
-    return resolveUuid(element, null);
-  }
-
-  /**
-   * Resolves the Vitruvius UUID string for the given EObject, with a pre-captured override
-   * fallback for deletion-type changes where the element is already unregistered.
-   *
-   * @param element the EObject whose UUID to resolve.
-   * @param change  the EChange that produced this element lookup, used to find a pre-captured
-   *                UUID override; may be {@code null} to skip override lookup.
-   */
-  private String resolveUuid(EObject element, EChange<EObject> change) {
     if (element == null) {
       return null;
     }
     try {
       if (uuidResolver.hasUuid(element)) {
         return uuidResolver.getUuid(element).toString();
-      }
-      if (change != null) {
-        String override = deletionUuidOverrides.get(change);
-        if (override != null) {
-          LOGGER.debug("Using pre-captured UUID '{}' for detached element of type '{}'",
-              override, element.eClass() != null ? element.eClass().getName() : "?");
-          return override;
-        }
       }
       String eClassName = element.eClass() != null ? element.eClass().getName() : "null";
       boolean isProxy = element.eIsProxy();

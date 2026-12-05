@@ -1,7 +1,9 @@
 package tools.vitruv.framework.vsum.branch.merge;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,11 +45,15 @@ public class ChangeDtoDeserializer {
     private static final TypeInferringAtomicEChangeFactory FACTORY =
             TypeInferringAtomicEChangeFactory.getInstance();
 
+    private static final String UNKNOWN_UUID = "unknown";
+    private static final String PLACEHOLDER_PREFIX = "created-in-transaction:";
+
     private final String sourceUriPrefix;
     private final String targetUriPrefix;
     private int createCounter = 0;
-    // Maps original DTO element IDs to cache IDs for newly created objects
-    private final java.util.Map<String, String> createdElementCacheIds = new java.util.HashMap<>();
+    // Maps original DTO element IDs to the placeholder ids of newly created objects
+    private final Map<String, String> createdElementPlaceholders = new HashMap<>();
+    private final Map<String, String> createdElementSourceUuids = new HashMap<>();
 
     /**
      * @param sourceUriPrefix URI prefix in the captured HierarchicalIds (from the source branch)
@@ -80,68 +86,11 @@ public class ChangeDtoDeserializer {
     }
 
     /**
-     * Moves each newly created element's containment-insert DTO to directly follow its
-     * {@code CreateEObject} DTO.
-     *
-     * <p>A transaction may configure a new element (set attributes, wire up cross-references)
-     * before inserting it into its container -- e.g. {@code node.setId(...); ...;
-     * activity.getNodes().add(node)}. The recorded change order preserves that: create, then
-     * attribute/reference changes on the still-uncontained element, then the containment
-     * insert. Replaying changes in that exact order onto a {@code ChangeRecordingView} is a
-     * problem: the view's change recorder only observes EMF notifications on objects already
-     * part of a tracked resource. Attribute changes applied to the element before it is
-     * inserted happen on an object the recorder isn't watching yet, so they never make it into
-     * the {@code VitruviusChange} that {@code commitChanges()} applies to the real V-SUM --
-     * the element ends up correctly contained, but with those attributes unset (e.g. a
-     * {@code null} id). Moving the containment insert to immediately follow the create closes
-     * that window: by the time any attribute/reference change on the element replays, it is
-     * already part of the tracked resource.
-     *
-     * <p>This operates on the {@link SemanticChangeLog.ChangeDto} list -- not on the
-     * deserialized {@code EChange} list inside {@link #deserializeAll} -- because callers
-     * derive other per-change data directly from the DTO list by index (e.g. a parallel
-     * "affected UUID per change" list). Reordering only after deserialization would desync
-     * such derived lists from the {@code EChange} list; reordering the DTOs first keeps every
-     * index-parallel derivation consistent since they all end up built from the same order.
-     * Callers must call this before deriving anything else from the transaction's DTO list.
+     * The source-branch UUIDs of the elements created by the deserialized changes, keyed by the
+     * placeholder id of their {@link CreateEObject} change.
      */
-    public static List<SemanticChangeLog.ChangeDto> reorderContainmentInsertsAfterCreate(
-            List<SemanticChangeLog.ChangeDto> dtos) {
-        java.util.Map<String, Integer> insertIndexByUuid = new java.util.HashMap<>();
-        for (int i = 0; i < dtos.size(); i++) {
-            SemanticChangeLog.ChangeDto dto = dtos.get(i);
-            boolean isContainmentInsert = false;
-            if ("InsertRootEObject".equals(dto.changeType)) {
-                isContainmentInsert = true;
-            } else if ("InsertEReference".equals(dto.changeType)) {
-                try {
-                    isContainmentInsert = resolveReference(dto.affectedEClassName, dto.featureName).isContainment();
-                } catch (Exception e) {
-                    isContainmentInsert = false;
-                }
-            }
-            if (isContainmentInsert && dto.newValueId != null) {
-                insertIndexByUuid.putIfAbsent(dto.newValueId, i);
-            }
-        }
-        if (insertIndexByUuid.isEmpty()) {
-            return dtos;
-        }
-        List<SemanticChangeLog.ChangeDto> result = new ArrayList<>(dtos.size());
-        java.util.Set<Integer> consumed = new java.util.HashSet<>();
-        for (int i = 0; i < dtos.size(); i++) {
-            if (consumed.contains(i)) continue;
-            SemanticChangeLog.ChangeDto dto = dtos.get(i);
-            result.add(dto);
-            if ("CreateEObject".equals(dto.changeType) && dto.affectedElementUuid != null) {
-                Integer insertIdx = insertIndexByUuid.get(dto.affectedElementUuid);
-                if (insertIdx != null && insertIdx > i && !consumed.contains(insertIdx)) {
-                    result.add(dtos.get(insertIdx));
-                    consumed.add(insertIdx);
-                }
-            }
-        }
-        return result;
+    public Map<String, String> createdElementSourceUuids() {
+        return Map.copyOf(createdElementSourceUuids);
     }
 
     @SuppressWarnings("unchecked")
@@ -162,60 +111,61 @@ public class ChangeDtoDeserializer {
     }
 
     /**
-     * CreateEObject must use a cache-prefixed HierarchicalId because the resolver
-     * creates a fresh EObject and checks its auto-generated ID matches.
-     * The auto-generated ID for a new object is "cache:/N" (N = creation order).
+     * A created element has no id in the target yet, so it is identified by a placeholder id until
+     * the replay creates it. Placeholders have their own namespace so that they can never be
+     * mistaken for an id recorded in a changelog.
      */
     private EChange<HierarchicalId> deserializeCreate(SemanticChangeLog.ChangeDto dto) {
         CreateEObject<HierarchicalId> c = EobjectFactory.eINSTANCE.createCreateEObject();
-        String cacheId = "cache:/" + createCounter++;
-        c.setAffectedElement(new HierarchicalId(cacheId));
-        // affectedEObjectType is populated by Tural's serializer but not by our
-        // SemanticChangeEntryToChangeDtoConverter; fall back to affectedEClassName.
-        String typeName = dto.affectedEObjectType != null
-                ? dto.affectedEObjectType : dto.affectedEClassName;
-        c.setAffectedEObjectType(resolveEClass(typeName));
-        // Remember mapping: original DTO ID → cache ID (for subsequent InsertEReference).
+        String placeholder = PLACEHOLDER_PREFIX + createCounter++;
+        c.setAffectedElement(new HierarchicalId(placeholder));
+        c.setAffectedEObjectType(resolveEClass(eClassName(dto)));
+        // Remember mapping: original DTO ID → placeholder (for subsequent InsertEReference).
         // Store both the file-based HID and the UUID because InsertEReference.newValueId
         // is a UUID (from SemanticChangeEntryToChangeDtoConverter), not a file HID.
         if (dto.affectedElementId != null) {
-            createdElementCacheIds.put(dto.affectedElementId, cacheId);
+            createdElementPlaceholders.put(dto.affectedElementId, placeholder);
         }
-        if (dto.affectedElementUuid != null) {
-            createdElementCacheIds.put(dto.affectedElementUuid, cacheId);
+        if (hasUuid(dto)) {
+            createdElementPlaceholders.put(dto.affectedElementUuid, placeholder);
+            createdElementSourceUuids.put(placeholder, dto.affectedElementUuid);
         }
         return c;
     }
 
+    /**
+     * A deleted element is identified by its UUID only: its recorded position refers to the source
+     * branch's model at recording time, where a different element may sit in the target.
+     */
     private EChange<HierarchicalId> deserializeDelete(SemanticChangeLog.ChangeDto dto) {
+        requireUuid(dto);
         DeleteEObject<HierarchicalId> c = EobjectFactory.eINSTANCE.createDeleteEObject();
-        // The recorded ID of a deleted element is a placeholder ("cache:/N") that collides with the
-        // cache IDs of elements created during replay, so it must not be looked up in
-        // createdElementCacheIds. Only an element created earlier in this transaction (matched by
-        // UUID) is addressed by its cache ID.
-        String createdCacheId = dto.affectedElementUuid != null
-                ? createdElementCacheIds.get(dto.affectedElementUuid) : null;
-        c.setAffectedElement(createdCacheId != null
-                ? new HierarchicalId(createdCacheId) : hid(dto.affectedElementId));
-        // affectedEObjectType is not populated by SemanticChangeEntryToChangeDtoConverter;
-        // fall back to affectedEClassName (same as in deserializeCreate).
-        String typeName = dto.affectedEObjectType != null
-                ? dto.affectedEObjectType : dto.affectedEClassName;
-        c.setAffectedEObjectType(resolveEClass(typeName));
+        c.setAffectedElement(affected(dto));
+        c.setAffectedEObjectType(resolveEClass(eClassName(dto)));
         return c;
+    }
+
+    /**
+     * affectedEObjectType is populated by Tural's serializer but not by our
+     * SemanticChangeEntryToChangeDtoConverter; fall back to affectedEClassName.
+     */
+    private static String eClassName(SemanticChangeLog.ChangeDto dto) {
+        return dto.affectedEObjectType != null ? dto.affectedEObjectType : dto.affectedEClassName;
     }
 
     private EChange<HierarchicalId> deserializeInsertRoot(SemanticChangeLog.ChangeDto dto) {
         InsertRootEObject<HierarchicalId> c = RootFactory.eINSTANCE.createInsertRootEObject();
-        c.setNewValue(hidOrCache(dto.newValueId));
+        c.setNewValue(hidOrPlaceholder(dto.newValueId));
         c.setUri(normalizeUri(dto.resourceUri));
         c.setIndex(dto.index);
         return c;
     }
 
+    /** A removed root is identified by its UUID only, like a deleted element. */
     private EChange<HierarchicalId> deserializeRemoveRoot(SemanticChangeLog.ChangeDto dto) {
+        requireUuid(dto);
         RemoveRootEObject<HierarchicalId> c = RootFactory.eINSTANCE.createRemoveRootEObject();
-        c.setOldValue(hidOrCache(dto.oldValueId));
+        c.setOldValue(hidOrPlaceholder(dto.affectedElementUuid));
         c.setUri(normalizeUri(dto.resourceUri));
         c.setIndex(dto.index);
         return c;
@@ -225,21 +175,21 @@ public class ChangeDtoDeserializer {
     private EChange<HierarchicalId> deserializeInsertReference(SemanticChangeLog.ChangeDto dto) {
         EReference ref = resolveReference(dto.affectedEClassName, dto.featureName);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createInsertReferenceChange(
-                hidOrCache(dto.affectedElementId), ref, hidOrCache(dto.newValueId), dto.index);
+                affected(dto), ref, hidOrPlaceholder(dto.newValueId), dto.index);
     }
 
     @SuppressWarnings("unchecked")
     private EChange<HierarchicalId> deserializeRemoveReference(SemanticChangeLog.ChangeDto dto) {
         EReference ref = resolveReference(dto.affectedEClassName, dto.featureName);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createRemoveReferenceChange(
-                hidOrCache(dto.affectedElementId), ref, hidOrCache(dto.oldValueId), dto.index);
+                affected(dto), ref, hidOrPlaceholder(dto.oldValueId), dto.index);
     }
 
     @SuppressWarnings("unchecked")
     private EChange<HierarchicalId> deserializeReplaceReference(SemanticChangeLog.ChangeDto dto) {
         EReference ref = resolveReference(dto.affectedEClassName, dto.featureName);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createReplaceSingleReferenceChange(
-                hidOrCache(dto.affectedElementId), ref, hidOrCache(dto.oldValueId), hidOrCache(dto.newValueId));
+                affected(dto), ref, hidOrPlaceholder(dto.oldValueId), hidOrPlaceholder(dto.newValueId));
     }
 
     @SuppressWarnings("unchecked")
@@ -247,7 +197,7 @@ public class ChangeDtoDeserializer {
         EAttribute attr = resolveAttribute(dto.affectedEClassName, dto.featureName);
         Object value = convertValue(dto.newLiteralValue, attr);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createInsertAttributeChange(
-                hidOrCache(dto.affectedElementId), attr, dto.index, value);
+                affected(dto), attr, dto.index, value);
     }
 
     @SuppressWarnings("unchecked")
@@ -255,7 +205,7 @@ public class ChangeDtoDeserializer {
         EAttribute attr = resolveAttribute(dto.affectedEClassName, dto.featureName);
         Object value = convertValue(dto.oldLiteralValue, attr);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createRemoveAttributeChange(
-                hidOrCache(dto.affectedElementId), attr, dto.index, value);
+                affected(dto), attr, dto.index, value);
     }
 
     @SuppressWarnings("unchecked")
@@ -264,7 +214,26 @@ public class ChangeDtoDeserializer {
         Object oldVal = convertValue(dto.oldLiteralValue, attr);
         Object newVal = convertValue(dto.newLiteralValue, attr);
         return (EChange<HierarchicalId>) (EChange<?>) FACTORY.createReplaceSingleAttributeChange(
-                hidOrCache(dto.affectedElementId), attr, oldVal, newVal);
+                affected(dto), attr, oldVal, newVal);
+    }
+
+    /**
+     * The affected element by its UUID, which stays valid when the target branch moved the
+     * element; by its hierarchical path only if the change does not record a UUID.
+     */
+    private HierarchicalId affected(SemanticChangeLog.ChangeDto dto) {
+        return hasUuid(dto) ? hidOrPlaceholder(dto.affectedElementUuid) : hid(dto.affectedElementId);
+    }
+
+    private static boolean hasUuid(SemanticChangeLog.ChangeDto dto) {
+        return dto.affectedElementUuid != null && !UNKNOWN_UUID.equals(dto.affectedElementUuid);
+    }
+
+    private static void requireUuid(SemanticChangeLog.ChangeDto dto) {
+        if (!hasUuid(dto)) {
+            throw new IllegalStateException("Cannot replay " + dto.changeType + " of "
+                    + dto.affectedElementId + ": the changelog records no UUID for the element");
+        }
     }
 
     /**
@@ -277,14 +246,14 @@ public class ChangeDtoDeserializer {
     }
 
     /**
-     * Resolves an ID, returning cache ID if the element was just created.
-     * Used for newValue/oldValue in reference changes (element may still be in staging area).
+     * Resolves an ID, returning the placeholder id if the element is created by this transaction.
+     * Used for newValue/oldValue in reference changes (element may not be in a resource yet).
      */
-    private HierarchicalId hidOrCache(String idString) {
+    private HierarchicalId hidOrPlaceholder(String idString) {
         if (idString == null) return null;
-        String cacheId = createdElementCacheIds.get(idString);
-        if (cacheId != null) {
-            return new HierarchicalId(cacheId);
+        String placeholder = createdElementPlaceholders.get(idString);
+        if (placeholder != null) {
+            return new HierarchicalId(placeholder);
         }
         return new HierarchicalId(normalizeId(idString));
     }
@@ -297,7 +266,7 @@ public class ChangeDtoDeserializer {
      */
     private String normalizeId(String id) {
         if (id == null || targetUriPrefix == null) return id;
-        if (!id.contains("file:")) return id; // only normalize file URIs, not cache IDs
+        if (!id.contains("file:")) return id; // only normalize file URIs, not UUIDs or placeholders
 
         // Split on # to separate resource URI from fragment
         int hashIdx = id.indexOf('#');
@@ -325,7 +294,7 @@ public class ChangeDtoDeserializer {
         return uri;
     }
 
-    private static EClass resolveEClass(String className) {
+    private EClass resolveEClass(String className) {
         if (className == null) {
             throw new IllegalArgumentException("Cannot resolve null class name");
         }
@@ -350,14 +319,14 @@ public class ChangeDtoDeserializer {
         throw new IllegalStateException("EClass not found in EPackage registry: " + className);
     }
 
-    private static EAttribute resolveAttribute(String className, String featureName) {
+    private EAttribute resolveAttribute(String className, String featureName) {
         EClass eClass = resolveEClass(className);
         EStructuralFeature feature = eClass.getEStructuralFeature(featureName);
         if (feature instanceof EAttribute attr) return attr;
         throw new IllegalStateException("EAttribute '%s' not found on %s".formatted(featureName, className));
     }
 
-    private static EReference resolveReference(String className, String featureName) {
+    private EReference resolveReference(String className, String featureName) {
         EClass eClass = resolveEClass(className);
         EStructuralFeature feature = eClass.getEStructuralFeature(featureName);
         if (feature instanceof EReference ref) return ref;

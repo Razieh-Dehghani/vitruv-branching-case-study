@@ -16,21 +16,24 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.jgit.lib.ObjectId;
-import org.eclipse.jgit.revwalk.RevWalk;
-import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
-import org.eclipse.jgit.treewalk.TreeWalk;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import tools.vitruv.change.atomic.uuid.UuidResolver;
 import tools.vitruv.change.correspondence.Correspondence;
 import tools.vitruv.change.correspondence.view.EditableCorrespondenceModelView;
 import tools.vitruv.framework.vsum.branch.BranchManager;
+import tools.vitruv.framework.vsum.branch.MergedVsumState;
 import tools.vitruv.framework.vsum.branch.data.ValidationResult;
 import tools.vitruv.framework.vsum.branch.util.MergeResultFile;
 import tools.vitruv.framework.vsum.internal.InternalVirtualModel;
 
 /**
  * Handles post-merge operations: validates the merged VSUM state, detects conflict markers,
- * generates merge metadata, and propagates VSUM state from the source branch.
+ * and generates merge metadata.
+ *
+ * <p>{@link tools.vitruv.framework.vsum.branch.MergeManager} commits the V-SUM data (UUIDs,
+ * correspondences) that belongs to the merged models as part of the merge. A merge made by Git,
+ * e.g. with {@code git merge}, does not, so this handler gives the target branch that data via
+ * {@link MergedVsumState} before it reloads the VirtualModel.
  */
 public class PostMergeHandler {
 
@@ -40,9 +43,9 @@ public class PostMergeHandler {
 
   private final InternalVirtualModel virtualModel;
 
-  private final Path repositoryRoot;
-
   private final BranchManager branchManager;
+
+  private final MergedVsumState mergedVsumState;
 
   /**
    * Creates a post-merge handler for the given VirtualModel and repository root.
@@ -52,30 +55,36 @@ public class PostMergeHandler {
    */
   public PostMergeHandler(InternalVirtualModel virtualModel, Path repositoryRoot) {
     this.virtualModel = checkNotNull(virtualModel, "virtual model must not be null");
-    this.repositoryRoot = checkNotNull(repositoryRoot, "repository root must not be null");
-    this.branchManager = new BranchManager(repositoryRoot);
+    this.branchManager = new BranchManager(
+        checkNotNull(repositoryRoot, "repository root must not be null"));
+    this.mergedVsumState = new MergedVsumState(repositoryRoot);
   }
 
   /**
    * Performs all post-merge V-SUM operations in sequence:
    * <ol>
    *   <li>Validates the merged V-SUM state.</li>
-   *   <li>If valid: copies VSUM state from source to target branch and reloads the model.</li>
+   *   <li>If valid: gives the target branch the V-SUM data that belongs to the merged models
+   *       and reloads the model.</li>
    *   <li>Marks the source branch as merged regardless of validation outcome.</li>
    * </ol>
    *
+   * @param mergedCommit the merge commit, or for a fast-forward the source branch's tip.
    * @param sourceBranch the branch that was merged in.
    * @param targetBranch the branch that received the merge.
-   * @return the validation result from step 1.
+   * @return the validation result from step 1, with a warning if no branch's V-SUM data
+   *     belongs to the merged models.
    */
-  public ValidationResult performPostMerge(String sourceBranch, String targetBranch) {
+  public ValidationResult performPostMerge(String mergedCommit, String sourceBranch,
+      String targetBranch) {
+    checkNotNull(mergedCommit, "mergedCommit must not be null");
     checkNotNull(sourceBranch, "sourceBranch must not be null");
     checkNotNull(targetBranch, "targetBranch must not be null");
 
     ValidationResult result = validate();
 
     if (result.isValid()) {
-      copyVsumFromSourceBranch(sourceBranch, targetBranch);
+      result = withVsumDataOfMergedModels(result, mergedCommit, sourceBranch, targetBranch);
       try {
         LOGGER.info("Reloading VirtualModel to reflect merged state");
         virtualModel.reload();
@@ -84,7 +93,7 @@ public class PostMergeHandler {
         LOGGER.warn("Failed to reload VirtualModel after merge: {}", e.getMessage());
       }
     } else {
-      LOGGER.warn("Merged state has inconsistencies - skipping VSUM copy and reload. "
+      LOGGER.warn("Merged state has inconsistencies - skipping reload. "
           + "Resolve conflicts and commit the resolution.");
     }
 
@@ -96,6 +105,28 @@ public class PostMergeHandler {
     }
 
     return result;
+  }
+
+  private ValidationResult withVsumDataOfMergedModels(ValidationResult result,
+      String mergedCommit, String sourceBranch, String targetBranch) {
+    String warning;
+    try {
+      if (mergedVsumState.update(mergedCommit, sourceBranch, targetBranch)
+          != MergedVsumState.Owner.NONE) {
+        return result;
+      }
+      warning = "Git merged model changes of both '" + sourceBranch + "' and '" + targetBranch
+          + "', so the V-SUM data (UUIDs, correspondences) of '" + targetBranch
+          + "' does not cover the elements merged in from '" + sourceBranch
+          + "'. Merge such branches with the Vitruvius merge instead of git merge.";
+    } catch (IOException | GitAPIException e) {
+      LOGGER.warn("Failed to update the V-SUM data after the merge: {}", e.getMessage());
+      warning = "The V-SUM data of '" + targetBranch + "' could not be updated after the merge: "
+          + e.getMessage();
+    }
+    List<String> warnings = new ArrayList<>(result.getWarnings());
+    warnings.add(warning);
+    return ValidationResult.successWithWarnings(warnings);
   }
 
   /**
@@ -284,148 +315,6 @@ public class PostMergeHandler {
         LOGGER.warn("Could not read resource file for conflict marker check: {}",
             resourcePath, e);
       }
-    }
-  }
-
-  /**
-   * Copies the VSUM state from the source branch to the target branch directory.
-   * Used after a merge to bring the target branch's VSUM in line with the merged state.
-   *
-   * <p>After a {@code git checkout <targetBranch>}, git removes the source branch's VSUM
-   * files from the working directory because the target branch's tree does not contain them.
-   * When the filesystem source is empty, this method falls back to reading those files
-   * directly from the source branch's HEAD commit in the git object store.
-   *
-   * @param sourceBranch the branch whose VSUM state should be copied.
-   * @param targetBranch the branch that should receive the copied state.
-   */
-  public void copyVsumFromSourceBranch(String sourceBranch, String targetBranch) {
-    copyVsumFromSourceBranch(repositoryRoot, sourceBranch, targetBranch);
-  }
-
-  /**
-   * Static variant of {@link #copyVsumFromSourceBranch(String, String)} that takes the
-   * repository root explicitly, so callers that only have a repository path -- not a full
-   * {@link PostMergeHandler} (which additionally requires an {@link InternalVirtualModel}) --
-   * can perform this purely filesystem-level copy directly.
-   *
-   * <p>{@link MergeManager}'s fast-forward path uses this: a fast-forward is a plain Git ref
-   * move, so the target branch's own {@code .vitruvius/vsum/<targetBranch>/} directory is never
-   * touched by it and can be arbitrarily stale (nothing wrote to it while some other branch was
-   * checked out). Without this copy, the target branch's V-SUM metadata mismatches the model
-   * content the fast-forward just brought into the working tree, and the next
-   * {@code VirtualModel#reload()} fails with an unresolvable {@code HierarchicalId}.
-   */
-  public static void copyVsumFromSourceBranch(Path repositoryRoot, String sourceBranch, String targetBranch) {
-    checkNotNull(repositoryRoot, "repositoryRoot must not be null");
-    checkNotNull(sourceBranch, "sourceBranch must not be null");
-    checkNotNull(targetBranch, "targetBranch must not be null");
-
-    Path vsumRoot = repositoryRoot.resolve(".vitruvius/vsum");
-    Path sourceVsum = vsumRoot.resolve(sourceBranch);
-    Path targetVsum = vsumRoot.resolve(targetBranch);
-
-    try {
-      if (Files.exists(targetVsum)) {
-        deleteDirectory(targetVsum);
-      }
-
-      if (hasVsumContent(sourceVsum)) {
-        copyDirectory(sourceVsum, targetVsum);
-        LOGGER.info("Copied VSUM state from '{}' to '{}' after merge (filesystem)",
-            sourceBranch, targetBranch);
-      } else {
-        // git checkout deleted the source branch's VSUM files; read from the object store.
-        LOGGER.info("Filesystem VSUM for '{}' is empty -- restoring from git object store",
-            sourceBranch);
-        restoreVsumFromObjectStore(repositoryRoot, sourceBranch, targetVsum);
-      }
-    } catch (IOException e) {
-      LOGGER.error("Failed to copy VSUM state from '{}' to '{}': {}",
-          sourceBranch, targetBranch, e.getMessage(), e);
-    }
-  }
-
-  private static boolean hasVsumContent(Path vsumDir) {
-    if (!Files.exists(vsumDir)) {
-      return false;
-    }
-    try (var stream = Files.walk(vsumDir)) {
-      return stream.anyMatch(Files::isRegularFile);
-    } catch (IOException e) {
-      return false;
-    }
-  }
-
-  private static void restoreVsumFromObjectStore(Path repositoryRoot, String sourceBranch, Path targetVsum)
-      throws IOException {
-    String prefix = ".vitruvius/vsum/" + sourceBranch + "/";
-    try (var repo = new FileRepositoryBuilder()
-            .setGitDir(repositoryRoot.resolve(".git").toFile())
-            .readEnvironment()
-            .build();
-        RevWalk revWalk = new RevWalk(repo)) {
-
-      ObjectId branchTip = repo.resolve(sourceBranch);
-      if (branchTip == null) {
-        LOGGER.warn("Cannot resolve branch '{}' in git -- no VSUM state restored", sourceBranch);
-        return;
-      }
-
-      var commit = revWalk.parseCommit(branchTip);
-      try (TreeWalk treeWalk = new TreeWalk(repo)) {
-        treeWalk.addTree(commit.getTree());
-        treeWalk.setRecursive(true);
-        int count = 0;
-        while (treeWalk.next()) {
-          String path = treeWalk.getPathString();
-          if (!path.startsWith(prefix)) {
-            continue;
-          }
-          byte[] bytes = repo.open(treeWalk.getObjectId(0)).getBytes();
-          Path targetFile = targetVsum.resolve(path.substring(prefix.length()));
-          Files.createDirectories(targetFile.getParent());
-          Files.write(targetFile, bytes);
-          count++;
-        }
-        LOGGER.info("Restored {} VSUM file(s) from git object store for branch '{}'",
-            count, sourceBranch);
-      }
-    } catch (IOException e) {
-      throw e;
-    } catch (Exception e) {
-      throw new IOException("Failed to read VSUM from git object store for '"
-          + sourceBranch + "': " + e.getMessage(), e);
-    }
-  }
-
-  private static void copyDirectory(Path source, Path target) throws IOException {
-    Files.createDirectories(target);
-    try (var stream = Files.walk(source)) {
-      stream.forEach(sourcePath -> {
-        try {
-          Path targetPath = target.resolve(source.relativize(sourcePath));
-          if (Files.isDirectory(sourcePath)) {
-            Files.createDirectories(targetPath);
-          } else {
-            Files.copy(sourcePath, targetPath, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-          }
-        } catch (IOException e) {
-          throw new RuntimeException("Failed to copy " + sourcePath, e);
-        }
-      });
-    }
-  }
-
-  private static void deleteDirectory(Path directory) throws IOException {
-    try (var stream = Files.walk(directory)) {
-      stream.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
-        try {
-          Files.delete(path);
-        } catch (IOException e) {
-          throw new RuntimeException("Failed to delete " + path, e);
-        }
-      });
     }
   }
 }

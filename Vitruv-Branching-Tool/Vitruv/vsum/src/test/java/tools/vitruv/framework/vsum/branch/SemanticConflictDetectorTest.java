@@ -477,12 +477,12 @@ class SemanticConflictDetectorTest {
 
 
     @Nested
-    @DisplayName("resolveDirectConflicts - ChangeOrigin auto-resolution")
+    @DisplayName("analyzeBranches - ChangeOrigin does not auto-resolve conflicts")
     class ConflictResolution {
 
         @Test
-        @DisplayName("auto-resolves conflict when one side is ORIGINAL and the other is CONSEQUENTIAL")
-        void autoResolvesOriginalVsConsequential(@TempDir Path repoDir) throws Exception {
+        @DisplayName("does NOT auto-resolve conflict when one side is ORIGINAL and the other is CONSEQUENTIAL")
+        void doesNotAutoResolveOriginalVsConsequential(@TempDir Path repoDir) throws Exception {
             try (Git git = initRepo(repoDir)) {
                 git.branchCreate().setName("feature-x").call();
 
@@ -505,8 +505,9 @@ class SemanticConflictDetectorTest {
 
                 ReplayResult result = new SemanticConflictDetector(repoDir).analyzeBranches("master", "feature-x");
 
-                assertFalse(result.hasConflicts(),
-                        "ORIGINAL vs CONSEQUENTIAL on same element+feature must be auto-resolved");
+                assertTrue(result.hasConflicts(),
+                        "ORIGINAL vs CONSEQUENTIAL on same element+feature must not be auto-resolved");
+                assertEquals(1, result.getConflicts().size());
             }
         }
 
@@ -759,6 +760,40 @@ class SemanticConflictDetectorTest {
         }
 
         @Test
+        @DisplayName("detects HIGH conflict when A deletes an element and B makes another element refer to it")
+        void detectsDeleteModifyWhenBRefersToElementDeletedByA(@TempDir Path repoDir) throws Exception {
+            try (Git git = initRepo(repoDir)) {
+                git.branchCreate().setName("feature-x").call();
+
+                // master: deletes protocol "uuid-p2"
+                String masterSha = commitFile(git, repoDir, "model.xmi", "", "master deletes p2");
+                commitChangelog(git, repoDir, "master", masterSha.substring(0, 7),
+                        changelogJson(masterSha, "master", List.of(
+                                fileChangeWithCascade("model.xmi", "uuid-p2", List.of()))));
+
+                // feature-x: makes the link refer to "uuid-p2"
+                git.checkout().setName("feature-x").call();
+                String featureSha = commitFile(git, repoDir, "model.xmi", "<model/>", "feature links p2");
+                commitChangelog(git, repoDir, "feature-x", featureSha.substring(0, 7),
+                        changelogJson(featureSha, "feature-x", List.of(
+                                fileChange("model.xmi", "uuid-link", "protocol",
+                                        SemanticChangeType.REFERENCE_CHANGED, "uuid-p1", "uuid-p2"))));
+
+                git.checkout().setName("master").call();
+
+                ReplayResult result = new SemanticConflictDetector(repoDir).analyzeBranches("master", "feature-x");
+
+                assertEquals(1, result.getConflicts().size(),
+                        "referring to an element the other branch deleted must conflict");
+                SemanticConflict conflict = result.getConflicts().get(0);
+                assertEquals(ConflictSeverity.HIGH, conflict.getSeverity());
+                assertEquals("uuid-p2", conflict.getElementUuid());
+                assertEquals(SemanticChangeType.REFERENCE_CHANGED,
+                        conflict.getChangeOnBranchB().getChangeType());
+            }
+        }
+
+        @Test
         @DisplayName("detects HIGH conflict when B deletes parent (cascadeDeletedUuids) and A modifies the child")
         void detectsCascadeModifyDeleteWhenBDeletesParentAndAModifiesChild(@TempDir Path repoDir) throws Exception {
             try (Git git = initRepo(repoDir)) {
@@ -878,8 +913,8 @@ class SemanticConflictDetectorTest {
         }
 
         @Test
-        @DisplayName("detector falls back to stub pipeline when engine throws")
-        void fallsBackToStubWhenEngineFails(@TempDir Path repoDir) throws Exception {
+        @DisplayName("detector reports a failure instead of an unchecked clean result when engine throws")
+        void failsWhenEngineFails(@TempDir Path repoDir) throws Exception {
             try (Git git = initRepo(repoDir)) {
                 git.branchCreate().setName("feature-x").call();
 
@@ -898,16 +933,14 @@ class SemanticConflictDetectorTest {
                 git.checkout().setName("master").call();
 
                 // Attach a real engine. Here both branches have changelogs, so the engine
-                // will try to load a V-SUM with empty specs and fail. The catch block in
-                // analyzeBranches() catches RuntimeException and falls back to the stub pipeline.
+                // will try to load a V-SUM with empty specs and fail. The stub pipeline cannot
+                // detect indirect conflicts, so analyzeBranches() must not report a clean result.
                 SemanticMergeEngine engine = new SemanticMergeEngine(repoDir, List.of(), null);
                 SemanticConflictDetector detector = new SemanticConflictDetector(repoDir, engine);
 
-                // Should not throw -- the fallback guarantees a valid result.
-                ReplayResult result = detector.analyzeBranches("master", "feature-x");
-
-                assertFalse(result.hasConflicts(),
-                        "stub pipeline found no direct conflicts -- result must have no conflicts");
+                assertThrows(BranchOperationException.class,
+                        () -> detector.analyzeBranches("master", "feature-x"),
+                        "an engine failure must surface instead of falling back to the stub pipeline");
             }
         }
     }

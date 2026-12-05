@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import tools.vitruv.framework.vsum.branch.storage.SemanticChangeEntry;
 import tools.vitruv.framework.vsum.branch.storage.SemanticChangeType;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -129,5 +131,58 @@ class SemanticChangeEntryToChangeDtoConverterTest {
         assertEquals("new-val", dto.newLiteralValue);
         assertNull(dto.oldValueId);
         assertNull(dto.newValueId);
+    }
+
+    @Test
+    @DisplayName("Cascade-deleted UUIDs of a deletion are mapped")
+    void cascadeDeletedUuidsAreMapped() {
+        var entry = SemanticChangeEntry.builder()
+                .changeType(SemanticChangeType.ELEMENT_DELETED)
+                .emfType("DeleteEObject")
+                .elementUuid("parent")
+                .cascadeDeletedUuids(List.of("child"))
+                .build();
+
+        assertEquals(List.of("child"), SemanticChangeEntryToChangeDtoConverter.convert(entry).cascadeDeletedUuids);
+    }
+
+    @Test
+    @DisplayName("Reference list removal: the removed element is the old value, not a new one")
+    void referenceListRemovalMapsRemovedElementToOldValue() {
+        var entry = SemanticChangeEntry.builder()
+                .changeType(SemanticChangeType.REFERENCE_VALUE_REMOVED)
+                .emfType("RemoveEReference")
+                .elementUuid("system")
+                .feature("protocols")
+                .referencedElementUuid("p2")
+                .from("p2")
+                .build();
+
+        var dto = SemanticChangeEntryToChangeDtoConverter.convert(entry);
+
+        assertEquals("p2", dto.oldValueId);
+        assertNull(dto.newValueId);
+    }
+
+    @Test
+    @DisplayName("Root changes: the root element is the value and the resource URI is mapped")
+    void rootChangesMapElementAndResource() {
+        var inserted = SemanticChangeEntryToChangeDtoConverter.convert(SemanticChangeEntry.builder()
+                .changeType(SemanticChangeType.ROOT_INSERTED)
+                .emfType("InsertRootEObject")
+                .elementUuid("root")
+                .to("file:/repo/example.model")
+                .build());
+        var removed = SemanticChangeEntryToChangeDtoConverter.convert(SemanticChangeEntry.builder()
+                .changeType(SemanticChangeType.ROOT_REMOVED)
+                .emfType("RemoveRootEObject")
+                .elementUuid("root")
+                .from("file:/repo/example.model")
+                .build());
+
+        assertEquals("root", inserted.newValueId);
+        assertEquals("file:/repo/example.model", inserted.resourceUri);
+        assertEquals("root", removed.oldValueId);
+        assertEquals("file:/repo/example.model", removed.resourceUri);
     }
 }

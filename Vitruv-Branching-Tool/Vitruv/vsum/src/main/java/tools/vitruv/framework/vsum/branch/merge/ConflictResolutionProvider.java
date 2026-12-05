@@ -11,11 +11,15 @@ import java.util.List;
  *
  * <p>For deletion conflicts ({@link MergeConflict.ConflictType#DELETE_MODIFY} and
  * {@link MergeConflict.ConflictType#MODIFY_DELETE}), OURS/THEIRS applies to the entire
- * element, not a single feature. Choosing OURS for a DELETE_MODIFY conflict keeps the
- * target branch's state (element deleted); choosing THEIRS keeps the source branch's
- * modification (element preserved). The {@code filterByResolutions()} method in
- * {@link SemanticMergeEngine} filters by UUID only (not UUID+feature) for delete
- * conflicts, dropping all DTOs for the resolved element.
+ * element, not a single feature. A modification includes making another element refer to the
+ * element. Choosing OURS for a DELETE_MODIFY conflict keeps the target branch's state (element
+ * deleted, the source's references to it dropped); choosing THEIRS brings the element back as it
+ * was in the common ancestor and applies the source branch's changes. For a MODIFY_DELETE
+ * conflict, OURS keeps the element; THEIRS deletes it and removes all references to it.
+ *
+ * <p>Each resolution names the UUID of the conflict's element; {@link #chooseAllOurs()} and
+ * {@link #chooseAllTheirs()} use {@link MergeConflict#getElementId()}, which UUID-based
+ * conflicts set to that UUID.
  */
 @FunctionalInterface
 public interface ConflictResolutionProvider {
@@ -33,7 +37,7 @@ public interface ConflictResolutionProvider {
      */
     static ConflictResolutionProvider chooseAllOurs() {
         return conflicts -> conflicts.stream()
-                .map(c -> new ConflictResolution(c.getElementUuid(),
+                .map(c -> new ConflictResolution(c.getElementId(),
                         ConflictResolution.Choice.OURS))
                 .toList();
     }
@@ -43,7 +47,7 @@ public interface ConflictResolutionProvider {
      */
     static ConflictResolutionProvider chooseAllTheirs() {
         return conflicts -> conflicts.stream()
-                .map(c -> new ConflictResolution(c.getElementUuid(),
+                .map(c -> new ConflictResolution(c.getElementId(),
                         ConflictResolution.Choice.THEIRS))
                 .toList();
     }
