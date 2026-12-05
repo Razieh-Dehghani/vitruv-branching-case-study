@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "9da09f61557c7a70ae21ce3e0f3e74583569747f22062f686cd1b37980d1550b",
+ "answer": "{\"findings\": [{\"elements\": [\"E67\", \"E174\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E67 and E174 represent the same real-world component (a front disc brake) with identical diameter values (240.0), indicating duplication.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 79,
+  "prompt_tokens": 10885,
+  "total_tokens": 10964,
+  "prompt_tokens_details": {
+   "cached_tokens": 10880
+  }
+ },
+ "latency_s": 1.74,
+ "timestamp": "2026-12-05T12:49:03+0100"
+}

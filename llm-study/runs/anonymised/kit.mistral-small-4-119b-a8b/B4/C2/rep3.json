@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1920caeba189f2e2834d429de1b24ab33a913e49526c2e05ac0c7dfd811f9bd9",
+ "answer": "{\"findings\": [{\"elements\": [\"E20\", \"E64\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The merged SysML model has a single block 'V2BrakeSystem' (E20) while the CAD model has a corresponding namespace '_P0001_ASM' (E64), but both branches renamed the original 'BrakeSystem' to different names, leading to two distinct identifiers for the same concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 111,
+  "prompt_tokens": 11213,
+  "total_tokens": 11324,
+  "prompt_tokens_details": {
+   "cached_tokens": 11200
+  }
+ },
+ "latency_s": 1.63,
+ "timestamp": "2026-12-05T12:48:52+0100"
+}

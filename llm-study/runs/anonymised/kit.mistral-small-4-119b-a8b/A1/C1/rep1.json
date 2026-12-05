@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E11\", \"E13\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Both branches added decision nodes to control the brake light behavior, leading to two parallel conditions that could independently trigger or suppress the brake light action.\"}, {\"elements\": [\"E20\", \"E23\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The target of control flow E20 was changed from E9 to E15 by branch 1, while branch 2 changed the target of E23 from E10 to E11, creating conflicting control paths in the merged activity.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 164,
+  "prompt_tokens": 11416,
+  "total_tokens": 11580,
+  "prompt_tokens_details": {
+   "cached_tokens": 432
+  }
+ },
+ "latency_s": 2.25,
+ "timestamp": "2026-12-05T12:42:53+0100"
+}

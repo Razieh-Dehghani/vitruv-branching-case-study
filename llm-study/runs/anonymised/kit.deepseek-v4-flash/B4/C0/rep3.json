@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B4",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "0cbbd0c4c8f3285910ee3db27b1d5d63d2f5768d2b12addfa53cb31fa1ebf0d4",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E33\", \"E46\", \"E50\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": false,\n      \"explanation\": \"BrakePad is defined as a separate block (E33) and also as parts in front and rear brake assemblies (E46, E50), leading to duplicate representation of the same physical component.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 96,
+  "prompt_tokens": 8976,
+  "total_tokens": 9072,
+  "prompt_tokens_details": {
+   "cached_tokens": 8192
+  }
+ },
+ "latency_s": 2.16,
+ "timestamp": "2026-12-05T12:56:21+0100"
+}

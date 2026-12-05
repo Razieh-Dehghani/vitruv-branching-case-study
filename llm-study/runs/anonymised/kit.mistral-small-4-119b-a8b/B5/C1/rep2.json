@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\"findings\": [{\"elements\": [\"E68\", \"E34\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E68 in the CAD model and E34 in the SysML model have conflicting default values (240.0 vs 245.0) due to different changes from the two branches, despite being linked via CPR.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 102,
+  "prompt_tokens": 11072,
+  "total_tokens": 11174,
+  "prompt_tokens_details": {
+   "cached_tokens": 11056
+  }
+ },
+ "latency_s": 1.27,
+ "timestamp": "2026-12-05T12:49:12+0100"
+}

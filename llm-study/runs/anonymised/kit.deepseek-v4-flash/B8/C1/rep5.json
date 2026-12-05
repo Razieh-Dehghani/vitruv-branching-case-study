@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "41b04c19f666eca71a55fbf8d0c804d72499a0c40ba66ae41410a30c08d71236",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E184\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 deleted the CaliperBlock block and its corresponding CAD parts, while branch 2 added a 'type' property to that block and its CAD instance. The merged model retains both the deleted block (with the new property) and the CAD parameter, indicating that the deletion and the addition are incompatible.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 121,
+  "prompt_tokens": 9178,
+  "total_tokens": 9299,
+  "prompt_tokens_details": {
+   "cached_tokens": 768
+  }
+ },
+ "latency_s": 1.89,
+ "timestamp": "2026-12-05T12:59:39+0100"
+}

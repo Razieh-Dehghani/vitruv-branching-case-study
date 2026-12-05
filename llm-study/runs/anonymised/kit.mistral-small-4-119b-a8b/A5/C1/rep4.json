@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E12 and E13 represent actions to send brake light signals to the ECU, effectively duplicating the same real-world function.\"}, {\"elements\": [\"E12\", \"E14\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E12 and E14 both send signals to the ECU under different conditions (brake light on/off vs. safety switch pressed), but their control flows suggest conflicting intent in signal handling.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 152,
+  "prompt_tokens": 11367,
+  "total_tokens": 11519,
+  "prompt_tokens_details": {
+   "cached_tokens": 11360
+  }
+ },
+ "latency_s": 1.76,
+ "timestamp": "2026-12-05T12:45:21+0100"
+}

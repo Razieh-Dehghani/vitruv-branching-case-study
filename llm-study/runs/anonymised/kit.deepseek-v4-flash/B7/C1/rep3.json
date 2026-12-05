@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 split the original Caliper block into FrontCaliper (E54) and RearCaliper (E56), while branch 2 kept the original Caliper block (E257) but deleted the corresponding CAD namespaces and created new ones (E247-E250) for it. The merged result has both the new caliper blocks and the CAD namespaces for the old Caliper, representing the same physical calipers redundantly.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 159,
+  "prompt_tokens": 9929,
+  "total_tokens": 10088,
+  "prompt_tokens_details": {
+   "cached_tokens": 9728
+  }
+ },
+ "latency_s": 1.84,
+ "timestamp": "2026-12-05T12:59:08+0100"
+}

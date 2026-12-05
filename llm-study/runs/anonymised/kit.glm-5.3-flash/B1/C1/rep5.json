@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "4b0231baa28d8503c6a9dc9e035a9594e5a973c0cfd99af4b36a233d9addad09",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 2 deleted the CAD elements originally representing the FrontDisc (E251/E252), and a CPR re-mapped E31 to two newly created CAD features E249 (Part__Feature051) and E250 (Part__Feature101). These are two distinct parts located in different sub-assemblies (P0195_ASM and P0241_ASM, the second being a mirrored copy), so the single FrontDisc concept E31 is now represented twice in the CAD model, a meaning neither branch intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1181,
+  "prompt_tokens": 8199,
+  "total_tokens": 9380,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1016
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8199,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 7.78,
+ "timestamp": "2026-12-05T14:08:46+0100"
+}

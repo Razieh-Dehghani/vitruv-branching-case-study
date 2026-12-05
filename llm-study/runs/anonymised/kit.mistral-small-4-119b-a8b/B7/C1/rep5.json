@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E251\", \"E252\", \"E253\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Elements E54, E251, E252, E253, and E254 appear to represent the same real-world concept (FrontCaliper/RearCaliper) in different namespaces\"}, {\"elements\": [\"E56\", \"E251\", \"E252\", \"E253\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Elements E56, E251, E252, E253, and E254 appear to represent the same real-world concept (RearCaliper) in different namespaces\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 209,
+  "prompt_tokens": 12015,
+  "total_tokens": 12224,
+  "prompt_tokens_details": {
+   "cached_tokens": 12000
+  }
+ },
+ "latency_s": 2.87,
+ "timestamp": "2026-12-05T12:50:41+0100"
+}

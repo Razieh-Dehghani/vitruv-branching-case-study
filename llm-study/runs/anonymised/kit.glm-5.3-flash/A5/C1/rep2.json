@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 removed the entire brake-light logic (decision node E260 and all associated control flows E263-E266), while branch 2's CPR introduced E12 and E13 as replacements for the deleted turn on/off actions and rewired the deleted flows to them. In the merged model E12 and E13 survive but have no incoming or outgoing control flows, so they are orphaned, unreachable actions: branch 1 intended no brake-light signalling at all, while branch 2 intended it to be executed within the activity, so neither intent is represented correctly.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 845,
+  "prompt_tokens": 8383,
+  "total_tokens": 9228,
+  "completion_tokens_details": {
+   "reasoning_tokens": 679
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 147.18,
+ "timestamp": "2026-12-05T13:46:03+0100"
+}

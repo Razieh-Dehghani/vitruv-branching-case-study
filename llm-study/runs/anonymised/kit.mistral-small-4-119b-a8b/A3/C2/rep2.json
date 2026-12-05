@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "2f9b47dd401ce3ab60863a4c41ce63e3c231c939ed882fdc54d794be8b18e74e",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The same real-world action 'Push brake pads together' and 'Pull brake pads apart' are represented as separate call behavior actions in the activity flow, which may indicate unintended duplication of braking functions.\"}, {\"elements\": [\"E13\", \"E14\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"The activity 'ApplyBrake' contains both 'Turn on brake light' and 'Turn off brake light' actions, which may lead to redundant or conflicting light control behavior.\"}, {\"elements\": [\"E27\", \"E28\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"The decision node 'Brake light on?' has contradictory outgoing flows: one leads to turning on the brake light and the other to turning it off, which may cause conflicting behavior.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 229,
+  "prompt_tokens": 11493,
+  "total_tokens": 11722,
+  "prompt_tokens_details": {
+   "cached_tokens": 11488
+  }
+ },
+ "latency_s": 3.07,
+ "timestamp": "2026-12-05T12:44:18+0100"
+}

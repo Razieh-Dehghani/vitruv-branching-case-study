@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7ef621397bf92e86d8a0f5909542504fa24cc05dab366cb0b52d51daf879dd35",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both branches added decision nodes ('Brake light on?' and 'SafetySwitch pressed?') with similar control flows to E10, resulting in two separate decision points where only one was intended.\"}, {\"elements\": [\"E23\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E23's target was changed by both branches to conflicting elements (E13 and E11), creating a merge conflict where the control flow's intent is unclear.\"}, {\"elements\": [\"E20\", \"E27\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E20 and E27 are both control flows from E13, but E20's target was changed to E15 while E27 was newly created to E10, creating inconsistent routing from the same decision node.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 240,
+  "prompt_tokens": 11666,
+  "total_tokens": 11906,
+  "prompt_tokens_details": {
+   "cached_tokens": 432
+  }
+ },
+ "latency_s": 3.27,
+ "timestamp": "2026-12-05T12:43:07+0100"
+}

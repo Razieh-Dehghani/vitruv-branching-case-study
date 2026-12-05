@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The merged result shows E34 (SysML model) with a defaultValue of 240.0, while E68 and E174 (CAD model) have a value of 245.0, creating incompatible diameter specifications for the same brake disc component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 111,
+  "prompt_tokens": 11072,
+  "total_tokens": 11183,
+  "prompt_tokens_details": {
+   "cached_tokens": 1536
+  }
+ },
+ "latency_s": 1.74,
+ "timestamp": "2026-12-05T12:49:11+0100"
+}

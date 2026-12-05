@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "2f9b47dd401ce3ab60863a4c41ce63e3c231c939ed882fdc54d794be8b18e74e",
+ "answer": "{\"findings\": [{\"elements\": [\"E15\", \"E26\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both branches replaced the action 'Shut off engine' (E263) with a new action 'Send SafetySwitch pressed signal to ECU' (E15), resulting in two identical calls to E15 in the merged model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 93,
+  "prompt_tokens": 11493,
+  "total_tokens": 11586,
+  "prompt_tokens_details": {
+   "cached_tokens": 656
+  }
+ },
+ "latency_s": 2.25,
+ "timestamp": "2026-12-05T12:44:15+0100"
+}

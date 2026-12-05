@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\"findings\": [{\"elements\": [\"E54\", \"E255\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E54 (SysML Block 'FrontCaliper') and E255 (CAD Namespace 'FrontCaliper') represent the same real-world component, creating a duplicate concept.\"}, {\"elements\": [\"E56\", \"E251\", \"E252\", \"E253\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E56 (SysML Block 'RearCaliper') and E251/E252/E253/E254 (CAD Namespaces 'RearCaliper' and related paths) represent the same real-world component, creating a duplicate concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 199,
+  "prompt_tokens": 12015,
+  "total_tokens": 12214,
+  "prompt_tokens_details": {
+   "cached_tokens": 1056
+  }
+ },
+ "latency_s": 3.1,
+ "timestamp": "2026-12-05T12:50:34+0100"
+}

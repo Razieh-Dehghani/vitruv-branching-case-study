@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B7",
+ "condition": "C0",
+ "rep": 1,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "d49cdb0517945f1252821f4985f8d0b74c7cdd0f6d9874dd9e4c7aa182e81494",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E46\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Both FrontBrakeAssembly and RearBrakeAssembly have a part named 'caliper' of unspecified type, while the model also defines separate FrontCaliper and RearCaliper blocks. The caliper parts in the assemblies likely represent the same real-world calipers as the dedicated blocks, causing duplicate representation.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 115,
+  "prompt_tokens": 9122,
+  "total_tokens": 9237,
+  "prompt_tokens_details": {
+   "cached_tokens": 768
+  }
+ },
+ "latency_s": 1.58,
+ "timestamp": "2026-12-05T12:58:56+0100"
+}

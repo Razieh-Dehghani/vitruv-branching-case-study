@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C0",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "055fe9ef379509a7a7b640f96ccb04eed6aad95a4b9ad059227b9cea1b3a0242",
+ "answer": "{\"findings\": [{\"elements\": [\"E3\", \"E63\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The brake system activity 'ApplyBrake' in the SysML model and the CAD model 'V1' appear to represent the same real-world system function but as separate, unconnected models.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 81,
+  "prompt_tokens": 10849,
+  "total_tokens": 10930,
+  "prompt_tokens_details": {
+   "cached_tokens": 10848
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-05T12:46:22+0100"
+}

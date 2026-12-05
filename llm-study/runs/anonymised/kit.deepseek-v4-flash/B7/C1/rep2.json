@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\", \"E255\", \"E256\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 created FrontCaliper and RearCaliper blocks in SysML and corresponding CAD namespaces, while branch 2 deleted the old Caliper block and its CAD namespaces, but the merged result still contains both the new caliper blocks and the old CAD namespaces (E251-E254) that were deleted on branch 2, representing the same real-world calipers twice.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 140,
+  "prompt_tokens": 9929,
+  "total_tokens": 10069,
+  "prompt_tokens_details": {
+   "cached_tokens": 9728
+  }
+ },
+ "latency_s": 1.84,
+ "timestamp": "2026-12-05T12:59:06+0100"
+}

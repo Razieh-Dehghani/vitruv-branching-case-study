@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\"findings\": [{\"elements\": [\"E56\", \"E251\", \"E252\", \"E253\", \"E254\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E56 (RearCaliper) is represented both in the SysML model and through multiple CAD namespaces (E251-E254) that were preserved for correspondence, creating redundant representations of the same component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 110,
+  "prompt_tokens": 12015,
+  "total_tokens": 12125,
+  "prompt_tokens_details": {
+   "cached_tokens": 12000
+  }
+ },
+ "latency_s": 1.7,
+ "timestamp": "2026-12-05T12:50:31+0100"
+}

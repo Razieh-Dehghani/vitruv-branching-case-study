@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\"findings\": [{\"elements\": [\"E7\", \"E10\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E7 ('Pull brake pads apart') and E19 ('ControlFlow from E7 to E10') reference E7, but the control flow from E7 to E10 suggests a redundant or duplicate action.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 88,
+  "prompt_tokens": 11169,
+  "total_tokens": 11257,
+  "prompt_tokens_details": {
+   "cached_tokens": 11168
+  }
+ },
+ "latency_s": 2.76,
+ "timestamp": "2026-12-05T12:43:36+0100"
+}

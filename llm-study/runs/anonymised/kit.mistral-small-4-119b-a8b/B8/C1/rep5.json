@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "41b04c19f666eca71a55fbf8d0c804d72499a0c40ba66ae41410a30c08d71236",
+ "answer": "{\"findings\": [{\"elements\": [\"E42\", \"E183\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E42 (CaliperBlock) and E183 (Part__Feature233) appear to represent the same real-world component (a caliper block with MONOBLOC type) but exist as separate entities in the merged model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 95,
+  "prompt_tokens": 11097,
+  "total_tokens": 11192,
+  "prompt_tokens_details": {
+   "cached_tokens": 11088
+  }
+ },
+ "latency_s": 1.5,
+ "timestamp": "2026-12-05T12:51:19+0100"
+}

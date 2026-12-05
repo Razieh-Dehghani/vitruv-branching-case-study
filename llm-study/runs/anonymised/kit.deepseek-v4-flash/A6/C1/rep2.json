@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b07e4d9f80dfd27ef25708e7a8089f48ab529fd1b27843890ff1cebb6661dd45",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E14\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": false,\n      \"explanation\": \"E14's name was changed to 'Send car shut-off signal to ECU' but its behavior is E15, which was originally associated with the SafetySwitch. The SafetySwitch was deleted, so E14 now sends a shutdown signal without any safety switch trigger, which may not have been intended by either branch.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 108,
+  "prompt_tokens": 9317,
+  "total_tokens": 9425,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 2.15,
+ "timestamp": "2026-12-05T12:54:32+0100"
+}

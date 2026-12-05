@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E11\", \"E12\", \"E23\", \"E13\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Both branches redirected control flow E23 (after 'Push brake pads together') to their own new decision node: branch 1 to E13 'Brake light on?' and branch 2 to E11 'SafetySwitch pressed?'. In the merged model E23 targets only E13, and no control flow leads into E11, so the safety-switch check and the 'Shut off engine' action (E12) are unreachable and branch 2's intended behaviour is silently lost, a meaning neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1714,
+  "prompt_tokens": 8430,
+  "total_tokens": 10144,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1551
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8430,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 145.71,
+ "timestamp": "2026-12-05T13:08:35+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\"findings\": [{\"elements\": [\"E18\", \"E19\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E18 and E19 form a control flow pair where E18's guard '[Push less or equal pressure]' implies E19 should lead to E10, but E19's target is E10, creating a contradiction with the intended behavior from the common base.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 105,
+  "prompt_tokens": 11169,
+  "total_tokens": 11274,
+  "prompt_tokens_details": {
+   "cached_tokens": 11168
+  }
+ },
+ "latency_s": 1.27,
+ "timestamp": "2026-12-05T12:43:38+0100"
+}

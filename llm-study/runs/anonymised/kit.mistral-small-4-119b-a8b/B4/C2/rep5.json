@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1920caeba189f2e2834d429de1b24ab33a913e49526c2e05ac0c7dfd811f9bd9",
+ "answer": "{\"findings\": [{\"elements\": [\"E20\", \"E64\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E20 in SysML and E64 in CAD both represent the same system (V2BrakeSystem/BrakeSystemV2) but are linked as correspondences, creating a duplicate representation of the same real-world brake system.\"}, {\"elements\": [\"E22\", \"E241\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E22 (HydraulicSystem) in SysML corresponds to E65, E216, E240, and E241 in CAD, with E241 appearing to be a duplicate representation of the same hydraulic system.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 182,
+  "prompt_tokens": 11213,
+  "total_tokens": 11395,
+  "prompt_tokens_details": {
+   "cached_tokens": 11200
+  }
+ },
+ "latency_s": 2.05,
+ "timestamp": "2026-12-05T12:48:54+0100"
+}

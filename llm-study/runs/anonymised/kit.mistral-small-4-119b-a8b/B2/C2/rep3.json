@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e6f6d0c078900d017fefd05da4ad89db3772690ac190e91036eb04cf04581da0",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E36\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E31 (VentedFrontDisc) and E36 (RearDisc) are disc brake components, but the merged result has a duplicate-concept conflict where they appear to represent the same real-world brake disc type.\"}, {\"elements\": [\"E33\", \"E71\", \"E89\", \"E90\", \"E91\", \"E129\", \"E130\", \"E149\", \"E150\", \"E151\", \"E152\", \"E192\", \"E193\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The brake pads (E33) are linked to multiple CAD elements (e.g., E71, E89, E90, etc.), suggesting duplicate representations of the same brake pad concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 231,
+  "prompt_tokens": 11516,
+  "total_tokens": 11747,
+  "prompt_tokens_details": {
+   "cached_tokens": 11504
+  }
+ },
+ "latency_s": 2.6,
+ "timestamp": "2026-12-05T12:47:29+0100"
+}

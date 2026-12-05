@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b07e4d9f80dfd27ef25708e7a8089f48ab529fd1b27843890ff1cebb6661dd45",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E14\", \"E11\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"E14 was renamed on branch 2 to 'Send car shut-off signal to ECU', but E11 is a decision node 'SafetySwitch pressed?' and E25 and E26 connect it to E14 and E10. The deletion of the SafetySwitch on branch 1 (E261, E262) conflicts with the activity still referencing it, so the merged model contains a dead branch and inconsistent behavior.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 137,
+  "prompt_tokens": 9317,
+  "total_tokens": 9454,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.84,
+ "timestamp": "2026-12-05T12:54:35+0100"
+}

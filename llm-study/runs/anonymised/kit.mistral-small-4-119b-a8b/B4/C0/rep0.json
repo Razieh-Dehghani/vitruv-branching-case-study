@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "0cbbd0c4c8f3285910ee3db27b1d5d63d2f5768d2b12addfa53cb31fa1ebf0d4",
+ "answer": "{\"findings\": [{\"elements\": [\"E21\", \"E27\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The hydraulic system is represented twice: once as a part 'hydraulicSystem' of 'V2BrakeSystem' (E21) and once as a block 'HydraulicSystem' (E22) with parts 'hydraulicCycles' (E27).\"}, {\"elements\": [\"E22\", \"E28\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The 'HydraulicSystem' block (E22) and 'HydraulicCycle' block (E28) appear to represent the same hydraulic subsystem, suggesting a redundant or overlapping structure.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 183,
+  "prompt_tokens": 10859,
+  "total_tokens": 11042,
+  "prompt_tokens_details": {
+   "cached_tokens": 720
+  }
+ },
+ "latency_s": 2.45,
+ "timestamp": "2026-12-05T12:48:16+0100"
+}

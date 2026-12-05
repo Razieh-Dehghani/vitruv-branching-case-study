@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A4",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "526bc8ec73b986a6f785caa2e245de0a0dfde8a22e65eeb0acddb448072486e8",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E16\", \"E17\", \"E18\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Both branches independently added a 'Recuperate according to brake pressure' action to the ApplyBrake activity (branch 2 added E16 and E17, branch 1 added E18), and the merge kept all three. In the merged activity the recuperation behaviour is now wired into the control flow three times (via E20/E34, E21/E35, and E24/E36), so recuperation is performed along multiple paths where each engineer intended it only once.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 365,
+  "prompt_tokens": 8588,
+  "total_tokens": 8953,
+  "completion_tokens_details": {
+   "reasoning_tokens": 207
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 3.26,
+ "timestamp": "2026-12-05T13:37:48+0100"
+}

@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\", \"E255\", \"E256\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 split the generic caliper into the SysML blocks FrontCaliper (E54) and RearCaliper (E56), for which CPRs created the CAD namespaces E255 and E256. Branch 2 independently created CAD caliper assemblies E247-E250, which its CPRs had linked to the generic Caliper block E257 that branch 1 deleted. In the merged result the real calipers are therefore represented twice: once via E54/E56 with E255/E256, and once via the orphaned CAD namespaces E247-E250, which no longer correspond to any SysML element.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1574,
+  "prompt_tokens": 9011,
+  "total_tokens": 10585,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1367
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 12.89,
+ "timestamp": "2026-12-05T14:52:12+0100"
+}

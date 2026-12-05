@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B2",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e6f6d0c078900d017fefd05da4ad89db3772690ac190e91036eb04cf04581da0",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E31\", \"E36\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"E31 (VentedFrontDisc) was deleted on branch 2 but remains in the merged model, while E36 (RearDisc) also exists. This creates two distinct disc block types that may represent the same physical disc concept, causing duplication.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 102,
+  "prompt_tokens": 9510,
+  "total_tokens": 9612,
+  "prompt_tokens_details": {
+   "cached_tokens": 8192
+  }
+ },
+ "latency_s": 1.33,
+ "timestamp": "2026-12-05T12:55:28+0100"
+}

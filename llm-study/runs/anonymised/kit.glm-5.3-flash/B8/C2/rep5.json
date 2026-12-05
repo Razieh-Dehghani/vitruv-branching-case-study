@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "01733e59cb2ab7685c96205b5eb196d2b350a2c1d2e6976983ef57f51677c4a7",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E184\", \"E70\", \"E120\", \"E140\", \"E183\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 deleted the CaliperBlock E42 and removed all of its CAD correspondences (E70, E120, E140, E183), intending the concept to disappear, while branch 2 added a 'type=MONOBLOC' value to E42, which a CPR propagated to E184 in E183. The merged result keeps E42, E43, E184 and even restores the E42<->E70/E120/E140/E183 correspondences, so the CaliperBlock concept that one engineer removed still exists in both models with a meaning (a typed MONOBLOC caliper block) that neither branch intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1143,
+  "prompt_tokens": 8313,
+  "total_tokens": 9456,
+  "completion_tokens_details": {
+   "reasoning_tokens": 938
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8313,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 10.05,
+ "timestamp": "2026-12-05T15:03:17+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E34\", \"E68\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"E34 (diameter of FrontDisc) has default value 240.0 from branch 2, while E68 (CAD diameter for P0035) has 245.0 from branch 1, conflicting on the same physical dimension.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 104,
+  "prompt_tokens": 9151,
+  "total_tokens": 9255,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 1.33,
+ "timestamp": "2026-12-05T12:57:40+0100"
+}

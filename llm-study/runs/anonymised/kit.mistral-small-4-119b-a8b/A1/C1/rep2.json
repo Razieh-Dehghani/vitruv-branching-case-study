@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E11\", \"E13\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Both decision nodes (SafetySwitch pressed? and Brake light on?) independently control flows to E10, but their conditions are not mutually exclusive, creating a path where both could lead to E10.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 89,
+  "prompt_tokens": 11416,
+  "total_tokens": 11505,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 1.23,
+ "timestamp": "2026-12-05T12:42:55+0100"
+}

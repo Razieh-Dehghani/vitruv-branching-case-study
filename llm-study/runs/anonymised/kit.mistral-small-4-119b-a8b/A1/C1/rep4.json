@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E11\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both branches introduced separate decision nodes ('SafetySwitch pressed?' and 'Brake light on?') with the same target element E10, creating two distinct decision points where the merged model expects only one.\"}, {\"elements\": [\"E12\", \"E14\", \"E15\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"The merged model contains three call behavior actions ('Shut off engine', 'Turn on brake light', 'Turn off brake light') all targeting the same join node E10, which could lead to redundant or unintended process steps.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 175,
+  "prompt_tokens": 11416,
+  "total_tokens": 11591,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 1.98,
+ "timestamp": "2026-12-05T12:42:59+0100"
+}

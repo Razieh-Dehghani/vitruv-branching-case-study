@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Both decision nodes (E13 'Brake light on?' and E11 'SafetySwitch pressed?') target the same join node (E10), which suggests they represent conflicting conditions for the same control flow path.\"}, {\"elements\": [\"E20\", \"E27\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": true, \"explanation\": \"Both control flows (E20 from E13 and E27 from E13) target E15, which may result in redundant or unintended activation of the 'Turn off brake light' action.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 175,
+  "prompt_tokens": 11416,
+  "total_tokens": 11591,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 2.83,
+ "timestamp": "2026-12-05T12:43:02+0100"
+}

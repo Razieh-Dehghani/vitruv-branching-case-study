@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b07e4d9f80dfd27ef25708e7a8089f48ab529fd1b27843890ff1cebb6661dd45",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E11\", \"E14\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 deleted the SafetySwitch (E261/E262) and removed the CPR-created context for E15, while branch 2 renamed E14 to send a car shut-off signal when the SafetySwitch is pressed. The merged model still contains a decision node E11 'SafetySwitch pressed?' and an action E14 'Send car shut-off signal to ECU', but the SafetySwitch block no longer exists, so the behavior refers to a non-existent component.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 148,
+  "prompt_tokens": 9317,
+  "total_tokens": 9465,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.53,
+ "timestamp": "2026-12-05T12:54:30+0100"
+}

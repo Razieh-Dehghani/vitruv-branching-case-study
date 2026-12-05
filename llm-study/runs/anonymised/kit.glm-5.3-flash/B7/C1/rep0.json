@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B7",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "097171981075c11679a81601670ebe57b4ccd347446812cc2fbcf542385c1c96",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E251\", \"E252\", \"E253\", \"E254\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 2's engineer deleted the caliper sub-assembly namespaces E251-E254 (_P0003_ASM, _P0003_MIR_ASM, _P0038_ASM, _P0038_MIR_ASM) and replaced them with the new namespaces E247-E250. However, branch 1's CPR re-established correspondences to E251-E254 (from E56), so the merged CAD model contains both the old and the new namespaces, representing the same real-world caliper assemblies twice.\"\n    },\n    {\n      \"elements\": [\"E56\", \"E251\", \"E252\", \"E253\", \"E254\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"In the merged model the RearCaliper block E56 is linked via CPR-created correspondences to the outdated namespaces E251-E254, while the engineer-created replacement namespaces E247-E250 are corresponded to E257, the Caliper block that branch 1's engineer deleted. The merged result thus expresses incompatible decisions about which CAD elements realize the rear caliper, although each branch was correct on its own.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1404,
+  "prompt_tokens": 8841,
+  "total_tokens": 10245,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1047
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 9.97,
+ "timestamp": "2026-12-05T14:45:49+0100"
+}

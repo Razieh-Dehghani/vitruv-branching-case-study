@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "9da09f61557c7a70ae21ce3e0f3e74583569747f22062f686cd1b37980d1550b",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E67\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E31 (FrontDisc) in the SysML model and E67 (P0035_ASM) in the CAD model represent the same physical front disc component with identical diameter (240.0), suggesting a duplicate representation of the same real-world part.\"}, {\"elements\": [\"E36\", \"E173\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E36 (RearDisc) in the SysML model and E173 (P0035_MIR_ASM) in the CAD model represent the same physical rear disc component with identical diameter (240.0), suggesting a duplicate representation of the same real-world part.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 200,
+  "prompt_tokens": 10885,
+  "total_tokens": 11085,
+  "prompt_tokens_details": {
+   "cached_tokens": 1488
+  }
+ },
+ "latency_s": 2.58,
+ "timestamp": "2026-12-05T12:48:57+0100"
+}

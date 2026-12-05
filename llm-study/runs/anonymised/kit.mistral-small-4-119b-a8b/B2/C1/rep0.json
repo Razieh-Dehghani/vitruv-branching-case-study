@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "acc504933ddedb6f9c2402c6cd81040eab46444045076ea670bc3541489eea43",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E33\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The merged model contains both E31 (VentedFrontDisc) and E33 (BrakePad) with associations to E26 (FrontBrakeAssembly), suggesting duplicate representation of brake components.\"}, {\"elements\": [\"E36\", \"E33\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The merged model contains both E36 (RearDisc) and E33 (BrakePad) with associations to E24 (RearBrakeAssembly), suggesting duplicate representation of brake components.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 163,
+  "prompt_tokens": 11269,
+  "total_tokens": 11432,
+  "prompt_tokens_details": {
+   "cached_tokens": 912
+  }
+ },
+ "latency_s": 2.25,
+ "timestamp": "2026-12-05T12:47:07+0100"
+}

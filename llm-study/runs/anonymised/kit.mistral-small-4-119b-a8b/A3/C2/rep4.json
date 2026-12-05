@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "2f9b47dd401ce3ab60863a4c41ce63e3c231c939ed882fdc54d794be8b18e74e",
+ "answer": "{\"findings\": [{\"elements\": [\"E45\", \"E101\", \"E102\", \"E103\", \"E141\", \"E142\", \"E161\", \"E162\", \"E163\", \"E164\", \"E204\", \"E205\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Multiple CAD elements (E101, E102, E103, E141, E142, E161-E164, E204, E205) correspond to the same SysML brake pad type (E45), creating redundant representations of the same real-world component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 176,
+  "prompt_tokens": 11493,
+  "total_tokens": 11669,
+  "prompt_tokens_details": {
+   "cached_tokens": 11488
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-05T12:44:23+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C1",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "e5d48d7966b0bf1776412a2996fb604e9d211a177823b1b26498dd6bab6089df",
+ "answer": "{\"findings\": [{\"elements\": [\"E18\", \"E19\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E18's control flow '[Push less or equal pressure]' leads to E4 (push brake pads together), while E19's control flow leads to E10 (join node) which then flows back to E6, creating a path that may bypass the intended brake pad action.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 105,
+  "prompt_tokens": 11169,
+  "total_tokens": 11274,
+  "prompt_tokens_details": {
+   "cached_tokens": 720
+  }
+ },
+ "latency_s": 1.96,
+ "timestamp": "2026-12-05T12:43:31+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A6",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "ce448fdc3ed75a394708826f75174bc82815dea5a21e03cc36ef7d5b223f3c38",
+ "answer": "{\"findings\": [{\"elements\": [\"E14\", \"E12\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E14 and E12 represent the same signal ('brake light on' and 'brake light off') being sent to the ECU, but neither branch intended this duplication.\"}, {\"elements\": [\"E16\", \"E28\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"E16 'Recuperate according to brake pressure' is called repeatedly in a loop (E28 flows back to E6), which may cause unintended repeated recuperation.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 156,
+  "prompt_tokens": 11495,
+  "total_tokens": 11651,
+  "prompt_tokens_details": {
+   "cached_tokens": 688
+  }
+ },
+ "latency_s": 2.46,
+ "timestamp": "2026-12-05T12:46:06+0100"
+}

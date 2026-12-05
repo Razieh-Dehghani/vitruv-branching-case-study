@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "0932f421227ee0803844befd5f382a95a4055221ff12f6447a9e250fc12a903a",
+ "answer": "{\"findings\": [{\"elements\": [\"E33\", \"E39\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The hydraulic system is represented twice: once as a part 'hydraulicSystem' of 'BrakeSystem' (E33) and once as a block 'HydraulicSystem' (E34) with parts 'hydraulicCycles' (E39).\"}, {\"elements\": [\"E40\", \"E34\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The 'HydraulicCycle' block (E40) is defined separately but is also a part of 'HydraulicSystem' (E34), leading to a duplicate representation of the hydraulic cycle concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 184,
+  "prompt_tokens": 11052,
+  "total_tokens": 11236,
+  "prompt_tokens_details": {
+   "cached_tokens": 672
+  }
+ },
+ "latency_s": 4.09,
+ "timestamp": "2026-12-05T12:43:21+0100"
+}

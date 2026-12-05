@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E12 and E13 represent the same real-world actions (sending brake light signals to ECU) that were created by CPRs, resulting in duplicate concepts in the merged activity.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 82,
+  "prompt_tokens": 11367,
+  "total_tokens": 11449,
+  "prompt_tokens_details": {
+   "cached_tokens": 11360
+  }
+ },
+ "latency_s": 1.17,
+ "timestamp": "2026-12-05T12:45:23+0100"
+}

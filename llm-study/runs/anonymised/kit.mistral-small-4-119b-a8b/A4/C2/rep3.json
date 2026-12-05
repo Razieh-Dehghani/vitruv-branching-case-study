@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "526bc8ec73b986a6f785caa2e245de0a0dfde8a22e65eeb0acddb448072486e8",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Three distinct actions named 'Recuperate according to brake pressure' are present in the merged activity, suggesting the same real-world recuperation function is duplicated.\"}, {\"elements\": [\"E20\", \"E21\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Control flows E20 and E21 target different actions (E16 vs. E17) from the same decision node E6 with conditions '[Push more]' and '[Push less or equal pressure]', which may lead to conflicting recuperation behaviors.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 170,
+  "prompt_tokens": 11645,
+  "total_tokens": 11815,
+  "prompt_tokens_details": {
+   "cached_tokens": 11632
+  }
+ },
+ "latency_s": 2.05,
+ "timestamp": "2026-12-05T12:44:55+0100"
+}

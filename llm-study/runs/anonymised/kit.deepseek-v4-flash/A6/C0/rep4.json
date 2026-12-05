@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C0",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "f27edd76ff65711ea47d1e2a0772bd792ab6bd820861de3444d724228d0fd22f",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The activity sends both a brake light on signal and a brake light off signal in sequence, but the control flow does not clearly define when each occurs; this may cause contradictory behavior.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 86,
+  "prompt_tokens": 9131,
+  "total_tokens": 9217,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 2.15,
+ "timestamp": "2026-12-05T12:54:25+0100"
+}

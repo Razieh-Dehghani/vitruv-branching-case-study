@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A5",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c0ae356a68c1fc1733aa4a9168679188b5b67dac840b1409a30fcceb6705c3a5",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The merged activity contains both E12 (send brake light on signal) and E13 (send brake light off signal), but the original intent was to have only one signal action that toggles the brake light, and the CPR created both actions, leading to redundant behaviour when the brake light is turned on and off simultaneously.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 120,
+  "prompt_tokens": 9582,
+  "total_tokens": 9702,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 2.96,
+ "timestamp": "2026-12-05T12:54:12+0100"
+}

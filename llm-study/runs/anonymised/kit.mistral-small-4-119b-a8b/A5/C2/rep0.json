@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C2",
+ "rep": 0,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c0ae356a68c1fc1733aa4a9168679188b5b67dac840b1409a30fcceb6705c3a5",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both elements represent actions to send signals to the ECU for brake light control, effectively duplicating the same real-world function.\"}, {\"elements\": [\"E20\", \"E26\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E20 targets E11 (SafetySwitch pressed?), while E26 targets E9 (End), creating conflicting control flows from E10.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 139,
+  "prompt_tokens": 11615,
+  "total_tokens": 11754,
+  "prompt_tokens_details": {
+   "cached_tokens": 656
+  }
+ },
+ "latency_s": 1.97,
+ "timestamp": "2026-12-05T12:45:25+0100"
+}

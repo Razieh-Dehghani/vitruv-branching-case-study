@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B6",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b775f91c895a8b87652ced2849022947a010914113683fef881c4f20ceed8bbd",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E2\", \"E64\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Both branches introduced a pressure sensor representation: E64 is a SysML block for PressureSensor, and E2 is a SysML block PRESSURE_SENSOR_ASM. They correspond to separate CAD namespaces (E255 and E254) and likely represent the same physical pressure sensor, causing duplicate modeling.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 116,
+  "prompt_tokens": 9417,
+  "total_tokens": 9533,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-05T12:58:50+0100"
+}

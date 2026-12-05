@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "526bc8ec73b986a6f785caa2e245de0a0dfde8a22e65eeb0acddb448072486e8",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Three separate CallBehaviorActions with the same name 'Recuperate according to brake pressure' represent the same real-world recuperation process.\"}, {\"elements\": [\"E20\", \"E21\", \"E34\", \"E35\", \"E36\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"Control flows target different actions despite representing the same recuperation behavior, leading to conflicting process flow.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 148,
+  "prompt_tokens": 11645,
+  "total_tokens": 11793,
+  "prompt_tokens_details": {
+   "cached_tokens": 11632
+  }
+ },
+ "latency_s": 2.56,
+ "timestamp": "2026-12-05T12:44:51+0100"
+}

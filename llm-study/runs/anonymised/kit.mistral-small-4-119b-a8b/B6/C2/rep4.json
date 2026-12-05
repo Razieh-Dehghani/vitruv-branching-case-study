@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B6",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b775f91c895a8b87652ced2849022947a010914113683fef881c4f20ceed8bbd",
+ "answer": "{\"findings\": [{\"elements\": [\"E2\", \"E64\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E2 and E64 both represent the same real-world pressure sensor component, but are present as separate elements in the merged SysML model.\"}, {\"elements\": [\"E254\", \"E255\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E254 and E255 both represent the same pressure sensor namespace in the CAD model, indicating a duplicate representation of the pressure sensor assembly.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 140,
+  "prompt_tokens": 11396,
+  "total_tokens": 11536,
+  "prompt_tokens_details": {
+   "cached_tokens": 11392
+  }
+ },
+ "latency_s": 1.64,
+ "timestamp": "2026-12-05T12:50:12+0100"
+}

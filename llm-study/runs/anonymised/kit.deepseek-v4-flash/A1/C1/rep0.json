@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 0,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E23\", \"E13\", \"E11\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The control flow E23 from E4 was redirected to E13 on branch 1 and to E11 on branch 2; the merge tool kept both targets, so E23 now has two outgoing flows, which is structurally impossible and semantically contradictory.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 109,
+  "prompt_tokens": 9462,
+  "total_tokens": 9571,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "latency_s": 2.76,
+ "timestamp": "2026-12-05T12:51:40+0100"
+}

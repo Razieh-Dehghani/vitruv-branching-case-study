@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "351d7d010e100b590434c1e783999dead31dc1f3fcedfa79fb80b63e7b7c7b9d",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Three identical 'Recuperate according to brake pressure' actions (E16, E17, E18) are present in the activity, representing the same real-world behavior.\"}, {\"elements\": [\"E20\", \"E34\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"Control flow E20 pushes more pressure, while E34 loops back to E4 which pushes brake pads together, creating conflicting braking behavior.\"}, {\"elements\": [\"E21\", \"E35\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"Control flow E21 reduces pressure, while E35 loops back to E8 which checks for zero pedal travel, creating inconsistent control logic.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 222,
+  "prompt_tokens": 11155,
+  "total_tokens": 11377,
+  "prompt_tokens_details": {
+   "cached_tokens": 640
+  }
+ },
+ "latency_s": 3.2,
+ "timestamp": "2026-12-05T12:44:33+0100"
+}

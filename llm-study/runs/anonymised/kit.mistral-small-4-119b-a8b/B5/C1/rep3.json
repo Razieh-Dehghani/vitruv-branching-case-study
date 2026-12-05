@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\"findings\": [{\"elements\": [\"E34\", \"E68\", \"E174\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"E34 has conflicting default values (245.0 vs 240.0) due to independent changes by engineers, while CPRs propagated these changes to E68 and E174, creating inconsistent representations of the same real-world brake pad diameter.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 108,
+  "prompt_tokens": 11072,
+  "total_tokens": 11180,
+  "prompt_tokens_details": {
+   "cached_tokens": 11056
+  }
+ },
+ "latency_s": 1.39,
+ "timestamp": "2026-12-05T12:49:13+0100"
+}

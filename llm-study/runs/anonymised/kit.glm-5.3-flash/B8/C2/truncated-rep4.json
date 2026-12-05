@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "01733e59cb2ab7685c96205b5eb196d2b350a2c1d2e6976983ef57f51677c4a7",
+ "answer": null,
+ "finish_reason": "length",
+ "usage": {
+  "completion_tokens": 4096,
+  "prompt_tokens": 8313,
+  "total_tokens": 12409,
+  "completion_tokens_details": {
+   "reasoning_tokens": 4096
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 31.12,
+ "timestamp": "2026-12-05T15:03:07+0100"
+}

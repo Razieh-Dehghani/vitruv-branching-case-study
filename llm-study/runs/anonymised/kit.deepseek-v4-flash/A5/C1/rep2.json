@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A5",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "335a1a5bd972a84fc7be2d22868e21ad2bfa1bc4749f9991578a89c90d0ab6b2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 2 created E12 and E13 to send brake light on/off signals to the ECU, but branch 1 removed the brake light behavior entirely. The merged model now has actions to send brake light signals even though the brake light functionality was intentionally removed.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 108,
+  "prompt_tokens": 9400,
+  "total_tokens": 9508,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 2.05,
+ "timestamp": "2026-12-05T12:53:58+0100"
+}

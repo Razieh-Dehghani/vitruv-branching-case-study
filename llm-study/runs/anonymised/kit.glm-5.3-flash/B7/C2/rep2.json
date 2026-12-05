@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\", \"E247\", \"E248\", \"E249\", \"E250\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 replaced the generic Caliper block (E257) with the FrontCaliper and RearCaliper blocks (E54, E56), while branch 2 created new CAD namespaces E247-E250 that its CPR linked to the now-deleted E257. In the merged result the caliper is therefore represented twice - once by E54/E56 with their CAD counterparts E255/E256, and once by the orphaned CAD namespaces E247-E250 - with no consistency link between the two representations, so neither engineer's intent (a single, consistently maintained caliper model) is preserved.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1179,
+  "prompt_tokens": 9011,
+  "total_tokens": 10190,
+  "completion_tokens_details": {
+   "reasoning_tokens": 982
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 8.6,
+ "timestamp": "2026-12-05T14:52:20+0100"
+}

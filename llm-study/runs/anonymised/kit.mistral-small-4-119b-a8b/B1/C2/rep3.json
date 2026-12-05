@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6a4b53823878b5f4774af837e982c78288e066115e0503bf81df4d721c95c95e",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E36\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E31 (FrontDisc) is in correspondence with two CAD elements (E249, E250), while E36 (RearDisc) is only in correspondence with one CAD element (E67). This creates an unintended duplicate representation of front disc concepts.\"}, {\"elements\": [\"E249\", \"E197\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E249 (from branch 2) and E197 (from branch 1) both correspond to E36 (RearDisc), suggesting two representations of the same rear disc component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 182,
+  "prompt_tokens": 11431,
+  "total_tokens": 11613,
+  "prompt_tokens_details": {
+   "cached_tokens": 11424
+  }
+ },
+ "latency_s": 2.32,
+ "timestamp": "2026-12-05T12:46:45+0100"
+}

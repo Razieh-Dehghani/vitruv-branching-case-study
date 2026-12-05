@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B2",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6e0de662ee3b1d632478e4faa2524a0bd467eecc4ac6def2758e419d67df9878",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E33\", \"E46\", \"E50\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The BrakePad block (E33) is used both as a part type in FrontBrakeAssembly (E46) and RearBrakeAssembly (E50), and also as a part type in the disc blocks (E32, E37). This duplicates the brake pad concept, as the same physical pads are represented both as parts of the disc and as parts of the assembly.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 134,
+  "prompt_tokens": 8976,
+  "total_tokens": 9110,
+  "prompt_tokens_details": {
+   "cached_tokens": 8192
+  }
+ },
+ "latency_s": 1.84,
+ "timestamp": "2026-12-05T12:55:14+0100"
+}

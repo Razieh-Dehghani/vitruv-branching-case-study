@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c58728645601d6b7ce864e17835563390d68ad541f082dd77ccf11b4a2271275",
+ "answer": "{\"findings\": [{\"elements\": [\"E6\", \"E8\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E6 'How does the driver change the pressure on the brake pedal (Δp)?' implies pressure changes are determined at this decision point, but E8 'pedalTravel == 0%?' contradicts this by checking pedal travel instead of pressure changes.\"}, {\"elements\": [\"E17\", \"E18\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"E17 and E18 represent mutually exclusive outcomes of E6 ('Push more' vs 'Push less or equal pressure'), but both flow back to E4 and E7 respectively, creating conflicting control paths for brake pad movement.\"}, {\"elements\": [\"E21\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"E21 creates a loop from E10 (JoinNode) back to E6 (DecisionNode), which could cause the 'How does the driver change pressure' decision to repeat unnecessarily after brake pad operations.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 260,
+  "prompt_tokens": 11419,
+  "total_tokens": 11679,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 2.94,
+ "timestamp": "2026-12-05T12:43:47+0100"
+}

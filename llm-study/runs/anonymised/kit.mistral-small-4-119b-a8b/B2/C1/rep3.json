@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B2",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "acc504933ddedb6f9c2402c6cd81040eab46444045076ea670bc3541489eea43",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E36\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E31 (VentedFrontDisc) and E36 (RearDisc) represent disc brake components, but the merged model suggests they are distinct real-world components when they may actually be the same concept (e.g., if both are disc types for front and rear).\"}, {\"elements\": [\"E33\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": true, \"explanation\": \"E33 (BrakePad) is associated with both E31 and E36 (discs) and also with E24 and E26 (brake assemblies), suggesting brake pads are duplicated across multiple components in the merged model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 184,
+  "prompt_tokens": 11269,
+  "total_tokens": 11453,
+  "prompt_tokens_details": {
+   "cached_tokens": 11264
+  }
+ },
+ "latency_s": 2.05,
+ "timestamp": "2026-12-05T12:47:13+0100"
+}

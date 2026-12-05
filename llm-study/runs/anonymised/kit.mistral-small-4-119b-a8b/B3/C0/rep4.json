@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B3",
+ "condition": "C0",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1b9857481e43ab9efede5fcc1dad91a2be3caa6bdce2cfb27bbc11752ca20c8c",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both 'Push brake pads together' and 'Pull brake pads apart' represent brake pad actuation actions, suggesting a single intended concept is duplicated.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 69,
+  "prompt_tokens": 11154,
+  "total_tokens": 11223,
+  "prompt_tokens_details": {
+   "cached_tokens": 11152
+  }
+ },
+ "latency_s": 1.33,
+ "timestamp": "2026-12-05T12:47:50+0100"
+}

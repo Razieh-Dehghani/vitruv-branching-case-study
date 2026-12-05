@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A4",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "526bc8ec73b986a6f785caa2e245de0a0dfde8a22e65eeb0acddb448072486e8",
+ "answer": "{\"findings\": [{\"elements\": [\"E16\", \"E17\", \"E18\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Three distinct CallBehaviorAction elements (E16, E17, E18) represent the same real-world function 'Recuperate according to brake pressure' within the same activity 'ApplyBrake'.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 92,
+  "prompt_tokens": 11645,
+  "total_tokens": 11737,
+  "prompt_tokens_details": {
+   "cached_tokens": 11632
+  }
+ },
+ "latency_s": 1.23,
+ "timestamp": "2026-12-05T12:44:57+0100"
+}

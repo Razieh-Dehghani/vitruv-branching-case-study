@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A4",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "436dc84dded4b3c5e0427d6b7620801db1923707c8d2267d27cdd80b8a28e26b",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E16\", \"E17\", \"E18\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Three separate CallBehaviorActions named 'Recuperate according to brake pressure' exist in the merged activity, representing the same real-world recuperation function that should be performed once per brake application.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 94,
+  "prompt_tokens": 9439,
+  "total_tokens": 9533,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.63,
+ "timestamp": "2026-12-05T12:53:33+0100"
+}

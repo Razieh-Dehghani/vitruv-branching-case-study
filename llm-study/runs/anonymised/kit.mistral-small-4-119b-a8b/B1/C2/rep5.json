@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B1",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "6a4b53823878b5f4774af837e982c78288e066115e0503bf81df4d721c95c95e",
+ "answer": "{\"findings\": [{\"elements\": [\"E31\", \"E249\", \"E250\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"The association from E20 (BrakeSystem) to E21 (hydraulicSystem) now corresponds to two separate CAD elements (E249 and E250), creating duplicate conceptual links.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 94,
+  "prompt_tokens": 11431,
+  "total_tokens": 11525,
+  "prompt_tokens_details": {
+   "cached_tokens": 11424
+  }
+ },
+ "latency_s": 1.33,
+ "timestamp": "2026-12-05T12:46:51+0100"
+}

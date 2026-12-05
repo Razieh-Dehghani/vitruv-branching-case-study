@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "ce448fdc3ed75a394708826f75174bc82815dea5a21e03cc36ef7d5b223f3c38",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E14\", \"E12\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"E14 now sends a car shut-off signal when the safety switch is pressed, but E12 sends a brake light on signal under the same condition, which is contradictory because shutting off the car while also signalling braking is inconsistent.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 100,
+  "prompt_tokens": 9499,
+  "total_tokens": 9599,
+  "prompt_tokens_details": {
+   "cached_tokens": 8192
+  }
+ },
+ "latency_s": 1.33,
+ "timestamp": "2026-12-05T12:54:45+0100"
+}

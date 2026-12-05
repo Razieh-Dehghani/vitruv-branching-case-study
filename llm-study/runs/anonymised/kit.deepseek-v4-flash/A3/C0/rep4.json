@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A3",
+ "condition": "C0",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "04a5c89954dbdfd6c51212d93246020d717b71ca4b96a6351d76a8b15a2f26d7",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E4\", \"E7\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The activity ApplyBrake contains both 'Push brake pads together' and 'Pull brake pads apart' actions. In a braking scenario, pushing the pads together applies the brake, while pulling them apart releases it. The merge may have created a loop where the brakes are applied and released repeatedly, which is redundant behaviour not intended by either branch.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 123,
+  "prompt_tokens": 9133,
+  "total_tokens": 9256,
+  "prompt_tokens_details": {
+   "cached_tokens": 256
+  }
+ },
+ "latency_s": 2.18,
+ "timestamp": "2026-12-05T12:52:54+0100"
+}

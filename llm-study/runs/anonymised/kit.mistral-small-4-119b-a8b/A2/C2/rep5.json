@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A2",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c58728645601d6b7ce864e17835563390d68ad541f082dd77ccf11b4a2271275",
+ "answer": "{\"findings\": [{\"elements\": [\"E18\", \"E19\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Branch 1 renamed E18 to modify the condition for pushing less pressure, while branch 2 changed E19's target from E8 to E10, altering the flow logic.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 85,
+  "prompt_tokens": 11419,
+  "total_tokens": 11504,
+  "prompt_tokens_details": {
+   "cached_tokens": 11408
+  }
+ },
+ "latency_s": 1.09,
+ "timestamp": "2026-12-05T12:43:50+0100"
+}

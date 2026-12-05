@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B4",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1920caeba189f2e2834d429de1b24ab33a913e49526c2e05ac0c7dfd811f9bd9",
+ "answer": "{\"findings\": [{\"elements\": [\"E22\", \"E65\", \"E216\", \"E240\", \"E241\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E22 is linked to multiple CAD elements (E65, E216, E240, E241) representing the same HydraulicSystem, which may indicate duplicate representations of the same component.\"}, {\"elements\": [\"E33\", \"E71\", \"E89\", \"E90\", \"E91\", \"E129\", \"E130\", \"E149\", \"E150\", \"E151\", \"E152\", \"E192\", \"E193\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"E33 (BrakePad) is linked to multiple CAD elements (E71, E89, E90, E91, etc.), suggesting potential duplication of brake pad instances in the CAD model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 252,
+  "prompt_tokens": 11213,
+  "total_tokens": 11465,
+  "prompt_tokens_details": {
+   "cached_tokens": 11200
+  }
+ },
+ "latency_s": 2.77,
+ "timestamp": "2026-12-05T12:48:46+0100"
+}

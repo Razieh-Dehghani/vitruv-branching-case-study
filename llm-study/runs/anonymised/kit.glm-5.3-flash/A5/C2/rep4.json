@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A5",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c0ae356a68c1fc1733aa4a9168679188b5b67dac840b1409a30fcceb6705c3a5",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The CPR-created actions E12 'Send brake light on signal to ECU' and E13 'Send brake light off signal to ECU' remain in the merged activity but have no incoming or outgoing control flows, since branch 1 deleted the 'Brake light on?' decision node and its flows (E260, E264, E265, E266) that connected them. The merged result therefore contains unreachable behaviour that branch 2 intended to be executed and branch 1 intended to be removed entirely.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 1249,
+  "prompt_tokens": 8555,
+  "total_tokens": 9804,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1094
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8555,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 7.68,
+ "timestamp": "2026-12-05T13:49:31+0100"
+}

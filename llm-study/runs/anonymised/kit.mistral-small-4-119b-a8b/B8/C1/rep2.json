@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 2,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "41b04c19f666eca71a55fbf8d0c804d72499a0c40ba66ae41410a30c08d71236",
+ "answer": "{\"findings\": [{\"elements\": [\"E42\", \"E184\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"Both E42 (CaliperBlock) and E184 (StringParameter 'type' in E183) represent the same real-world thing (a MONOBLOC caliper block), leading to a duplicate concept.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 92,
+  "prompt_tokens": 11097,
+  "total_tokens": 11189,
+  "prompt_tokens_details": {
+   "cached_tokens": 1056
+  }
+ },
+ "latency_s": 1.53,
+ "timestamp": "2026-12-05T12:51:15+0100"
+}

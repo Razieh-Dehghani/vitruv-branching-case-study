@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B6",
+ "condition": "C2",
+ "rep": 0,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "b775f91c895a8b87652ced2849022947a010914113683fef881c4f20ceed8bbd",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E2\", \"E64\", \"E254\", \"E255\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 added a PressureSensor to the SysML model (E64 with composition E65), while branch 2 added a PRESSURE_SENSOR_ASM to the CAD model (E254). The CPRs propagated each change into the other model, so the merged result contains two SysML blocks (E2 and E64) and two CAD namespaces (E254 and E255) representing the same real-world pressure sensor, each pair linked by its own correspondence.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 299,
+  "prompt_tokens": 8343,
+  "total_tokens": 8642,
+  "completion_tokens_details": {
+   "reasoning_tokens": 143
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 8.8,
+ "timestamp": "2026-12-05T14:41:22+0100"
+}

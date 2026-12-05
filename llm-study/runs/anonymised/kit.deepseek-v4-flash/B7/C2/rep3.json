@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E54\", \"E56\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 created separate FrontCaliper and RearCaliper blocks, but branch 2 deleted the caliper CAD namespaces that correspond to the original Caliper block, and the merged correspondences map E56 to both front and rear caliper namespaces, conflicting with the intended separation.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 115,
+  "prompt_tokens": 10109,
+  "total_tokens": 10224,
+  "prompt_tokens_details": {
+   "cached_tokens": 9984
+  }
+ },
+ "latency_s": 1.63,
+ "timestamp": "2026-12-05T12:59:20+0100"
+}

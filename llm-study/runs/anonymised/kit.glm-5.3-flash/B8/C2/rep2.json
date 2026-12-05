@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 2,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "01733e59cb2ab7685c96205b5eb196d2b350a2c1d2e6976983ef57f51677c4a7",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E184\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1's engineer deleted the CaliperBlock concept (E42) and its links to the CAD elements, intending it to no longer exist. Branch 2 added a 'type' value to it, and the merge resurrected E42 (with E43 and the CPR-created CAD parameter E184, plus the restored correspondences to E70, E120, E140, E183), so the merged models contain a CaliperBlock that one engineer explicitly removed while the other only knew it as a modified element.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 780,
+  "prompt_tokens": 8313,
+  "total_tokens": 9093,
+  "completion_tokens_details": {
+   "reasoning_tokens": 616
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 6.32,
+ "timestamp": "2026-12-05T15:02:18+0100"
+}

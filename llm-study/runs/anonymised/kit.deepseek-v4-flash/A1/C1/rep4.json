@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E13\", \"E14\", \"E15\", \"E11\", \"E12\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"Branch 1 added a brake-light check (E13) and branch 2 added a safety-switch check (E11), both after E4. The merged model routes E23 from E4 to E11 (safety switch) and E13 is only reachable via E23? Actually E23 goes to E11, and E13 is not connected from E11, so the brake-light logic is disconnected. The two branches' flows conflict: E23 cannot target both E11 and E13, and the merge left E13 unreachable, so the brake-light behavior is lost.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 187,
+  "prompt_tokens": 9462,
+  "total_tokens": 9649,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 3.28,
+ "timestamp": "2026-12-05T12:51:50+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C0",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "9dbe88ec2a1ecf464cea5679df225f8c03231887e1388c9f41721a47f573d2e9",
+ "answer": "{\"findings\": [{\"elements\": [\"E4\", \"E7\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": false, \"explanation\": \"The activity 'ApplyBrake' contains both 'Push brake pads together' and 'Pull brake pads apart' actions, which are mutually exclusive in a brake application scenario and should not both be present in the same activity flow.\"}, {\"elements\": [\"E12\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"The action 'Shut off engine' (E12) is connected to a control flow that branches from a decision node (E11) checking 'SafetySwitch pressed?', but it is unclear how this action aligns with the intended brake system behavior.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 176,
+  "prompt_tokens": 11048,
+  "total_tokens": 11224,
+  "prompt_tokens_details": {
+   "cached_tokens": 11040
+  }
+ },
+ "latency_s": 2.66,
+ "timestamp": "2026-12-05T12:42:36+0100"
+}

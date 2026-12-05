@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A5",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "c0ae356a68c1fc1733aa4a9168679188b5b67dac840b1409a30fcceb6705c3a5",
+ "answer": "{\"findings\": [{\"elements\": [\"E12\", \"E13\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both call behavior actions (E12 and E13) send signals to the ECU for the brake light, but they are distinct in the merged activity and appear to represent the same intent.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 83,
+  "prompt_tokens": 11615,
+  "total_tokens": 11698,
+  "prompt_tokens_details": {
+   "cached_tokens": 656
+  }
+ },
+ "latency_s": 1.72,
+ "timestamp": "2026-12-05T12:45:26+0100"
+}

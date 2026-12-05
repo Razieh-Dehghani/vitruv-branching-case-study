@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A6",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "ce448fdc3ed75a394708826f75174bc82815dea5a21e03cc36ef7d5b223f3c38",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E12\", \"E13\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"In the merged activity, both 'Send brake light on signal to ECU' and 'Send brake light off signal to ECU' are present, but there is no control flow that explicitly decides between them, so the merged model may send both signals in an unintended order.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 108,
+  "prompt_tokens": 9499,
+  "total_tokens": 9607,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 1.84,
+ "timestamp": "2026-12-05T12:54:42+0100"
+}

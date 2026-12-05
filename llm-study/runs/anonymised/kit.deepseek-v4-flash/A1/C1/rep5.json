@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E23\", \"E13\", \"E11\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"In the merged model, E23 (from E4) targets both E13 (branch 1) and E11 (branch 2) due to conflicting changes, but the merged result shows only one E23 with a single target. The conflict is that the flow from E4 goes to either E13 or E11, but not both, so the merged model cannot satisfy both engineers' intents.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 141,
+  "prompt_tokens": 9462,
+  "total_tokens": 9603,
+  "prompt_tokens_details": {
+   "cached_tokens": 9216
+  }
+ },
+ "latency_s": 1.03,
+ "timestamp": "2026-12-05T12:51:51+0100"
+}

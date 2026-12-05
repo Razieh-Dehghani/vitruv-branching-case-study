@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "A1",
+ "condition": "C2",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7ef621397bf92e86d8a0f5909542504fa24cc05dab366cb0b52d51daf879dd35",
+ "answer": "{\"findings\": [{\"elements\": [\"E13\", \"E11\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": false, \"explanation\": \"Both decision nodes (E13 'Brake light on?' and E11 'SafetySwitch pressed?') target the same join node E10, creating a conflict where only one should control the flow at a time.\"}, {\"elements\": [\"E20\", \"E27\"], \"kind\": \"redundant-behaviour\", \"involves_cpr\": true, \"explanation\": \"Both control flows (E20 from E13 and E27 from E11) target E10 with '[Yes]' conditions, potentially causing redundant activation of the join node.\"}, {\"elements\": [\"E23\"], \"kind\": \"contradictory-intent\", \"involves_cpr\": true, \"explanation\": \"The target of E23 was changed twice (first to E13, then to E11), creating a contradiction in the control flow logic.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 235,
+  "prompt_tokens": 11666,
+  "total_tokens": 11901,
+  "prompt_tokens_details": {
+   "cached_tokens": 11664
+  }
+ },
+ "latency_s": 2.66,
+ "timestamp": "2026-12-05T12:43:17+0100"
+}

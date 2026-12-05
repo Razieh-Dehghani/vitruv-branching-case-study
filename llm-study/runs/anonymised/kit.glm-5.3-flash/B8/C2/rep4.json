@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 16384,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "01733e59cb2ab7685c96205b5eb196d2b350a2c1d2e6976983ef57f51677c4a7",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E183\", \"E184\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 deleted the CaliperBlock concept (E42) and its correspondences, while branch 2 added the type attribute E43='MONOBLOC', which a CPR propagated to the CAD parameter E184. The merged model therefore still contains a CaliperBlock of type MONOBLOC (E42/E43 kept with correspondences to E183/E184), a design decision that branch 1 explicitly removed and that neither branch intended in this combined form.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 2032,
+  "prompt_tokens": 8313,
+  "total_tokens": 10345,
+  "completion_tokens_details": {
+   "reasoning_tokens": 1876
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 13.11,
+ "timestamp": "2026-12-05T15:56:44+0100"
+}

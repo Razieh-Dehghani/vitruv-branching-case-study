@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A3",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "04a5c89954dbdfd6c51212d93246020d717b71ca4b96a6351d76a8b15a2f26d7",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E8\", \"E14\", \"E20\", \"E22\", \"E30\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The decision node E8 ('pedalTravel == 0%?') has no incoming control flow in the merged activity, so the 'Turn off brake light' action E14 and the final node path via E30 are unreachable. Each branch on its own could turn the brake light off, but the merged model can never do so.\"\n    },\n    {\n      \"elements\": [\"E10\", \"E19\", \"E22\", \"E25\"],\n      \"kind\": \"other\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Join node E10 collects control flows coming from mutually exclusive branches (E19 from the 'pull pads apart' path, E22 from the unreachable pedalTravel check, and E25 from the SafetySwitch 'No' branch). Under join semantics the activity waits for tokens on all incoming edges, so the merged control loop deadlocks instead of iterating as either engineer intended.\"\n    },\n    {\n      \"elements\": [\"E77\", \"E78\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The namespace '_P0059_ASM' is represented twice in the merged CAD model: E77 with path '/P0001_ASM/P0059_ASM' and E78 with no path. Both refer to the same assembly, so the merged model contains a duplicate representation of one real component.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 3323,
+  "prompt_tokens": 8102,
+  "total_tokens": 11425,
+  "completion_tokens_details": {
+   "reasoning_tokens": 2971
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 431,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 22.76,
+ "timestamp": "2026-12-05T13:17:59+0100"
+}

@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A1",
+ "condition": "C0",
+ "rep": 2,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 2,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "9dbe88ec2a1ecf464cea5679df225f8c03231887e1388c9f41721a47f573d2e9",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E36\", \"E38\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The merged model contains both RearBrakeAssembly (E36) and FrontBrakeAssembly (E38) as separate block types with identical structure (each has a caliper and brake pads), but the CAD model has mirrored assemblies (e.g., _P0003_MIR_ASM and _P0038_MIR_ASM) suggesting that the rear and front assemblies may be duplicates of the same physical part, not distinct concepts.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 142,
+  "prompt_tokens": 9127,
+  "total_tokens": 9269,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 2.25,
+ "timestamp": "2026-12-05T12:51:33+0100"
+}

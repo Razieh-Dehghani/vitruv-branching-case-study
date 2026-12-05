@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 5,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E34\", \"E68\", \"E174\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 set the front disc diameter to 245.0 (E34) and CPR propagated to CAD E68 and E174. Branch 2 set the front disc diameter to 240.0 (E68) and CPR propagated to SysML E34 and CAD E174. The merged result has inconsistent values: E34=240.0, E68=245.0, E174=245.0. Neither engineer intended this mix.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 151,
+  "prompt_tokens": 9151,
+  "total_tokens": 9302,
+  "prompt_tokens_details": {
+   "cached_tokens": 768
+  }
+ },
+ "latency_s": 2.65,
+ "timestamp": "2026-12-05T12:57:43+0100"
+}

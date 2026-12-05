@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B8",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "41b04c19f666eca71a55fbf8d0c804d72499a0c40ba66ae41410a30c08d71236",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E42\", \"E43\", \"E184\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"Branch 1 deleted the CaliperBlock block (E42) and its correspondence to CAD element E183, while branch 2 added a type value (E43) and a corresponding CAD parameter (E184) to that same block. The merged model retains both the deleted block's type value and the CAD parameter, representing an element that one branch intentionally removed.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 132,
+  "prompt_tokens": 9178,
+  "total_tokens": 9310,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 0.97,
+ "timestamp": "2026-12-05T12:59:37+0100"
+}

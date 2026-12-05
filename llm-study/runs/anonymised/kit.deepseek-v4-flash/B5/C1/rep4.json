@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B5",
+ "condition": "C1",
+ "rep": 4,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "252ef873034bc3488882838761c2545ec329df5b54fd548ce1d46d97b0acc373",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E34\", \"E68\", \"E174\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The merged model has E34.defaultValue = 240.0 (from branch 2) while E68 and E174 have value = 245.0 (from branch 1). This leaves the SysML FrontDisc and the CAD mirrored front discs inconsistent with each other.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 115,
+  "prompt_tokens": 9151,
+  "total_tokens": 9266,
+  "prompt_tokens_details": {
+   "cached_tokens": 8960
+  }
+ },
+ "latency_s": 1.07,
+ "timestamp": "2026-12-05T12:57:41+0100"
+}

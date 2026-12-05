@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "B6",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "af5f3d83c0020eebed75df7a2f6b2b206eaf7ea4cf0900028f85217a38c6cfe2",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E64\", \"E255\", \"E2\", \"E254\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The same pressure sensor is represented twice: once as SysML block E64 with CAD namespace E255, and once as SysML block E2 with CAD namespace E254. Both were created independently on different branches, leading to duplicate representations of the same real-world component.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 114,
+  "prompt_tokens": 9221,
+  "total_tokens": 9335,
+  "prompt_tokens_details": {
+   "cached_tokens": 256
+  }
+ },
+ "latency_s": 1.97,
+ "timestamp": "2026-12-05T12:58:37+0100"
+}

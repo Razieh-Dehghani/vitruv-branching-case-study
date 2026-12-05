@@ -1,0 +1,34 @@
+{
+ "model": "kit.glm-5.3-flash",
+ "model_reported": "kit.glm-5.3-flash",
+ "case": "A3",
+ "condition": "C2",
+ "rep": 4,
+ "request": {
+  "model": "kit.glm-5.3-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 4,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "2f9b47dd401ce3ab60863a4c41ce63e3c231c939ed882fdc54d794be8b18e74e",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E34\", \"E40\", \"E77\", \"E78\"],\n      \"kind\": \"duplicate-concept\",\n      \"involves_cpr\": true,\n      \"explanation\": \"The same CAD namespace '_P0059_ASM' appears twice in the merged CAD model: E77 (with path /P0001_ASM/P0059_ASM) and E78 (with no path at all), so one real-world CAD assembly is represented by two elements. The correspondences compound this: HydraulicSystem (E34) is mapped to E77 while HydraulicCycle (E40) is mapped to the duplicate E78, so the merged result attaches the hydraulic system and its cycle to two copies of the same CAD artefact, a meaning neither engineer intended.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 3333,
+  "prompt_tokens": 8449,
+  "total_tokens": 11782,
+  "completion_tokens_details": {
+   "reasoning_tokens": 3156
+  },
+  "prompt_tokens_details": {
+   "cached_tokens": 8449,
+   "created_cache_tokens": 0
+  }
+ },
+ "latency_s": 158.21,
+ "timestamp": "2026-12-05T13:33:53+0100"
+}

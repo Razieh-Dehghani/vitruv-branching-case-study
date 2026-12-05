@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A4",
+ "condition": "C0",
+ "rep": 0,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.0,
+  "max_tokens": 4096,
+  "seed": 0,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "351d7d010e100b590434c1e783999dead31dc1f3fcedfa79fb80b63e7b7c7b9d",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E16\", \"E17\", \"E18\"],\n      \"kind\": \"redundant-behaviour\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The activity 'ApplyBrake' contains three identical CallBehaviorActions 'Recuperate according to brake pressure' (E16, E17, E18) on different control flow branches, which may cause the recuperation to be performed multiple times in a single brake application, contrary to the intended single recuperation per brake event.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 125,
+  "prompt_tokens": 9214,
+  "total_tokens": 9339,
+  "prompt_tokens_details": {
+   "cached_tokens": 512
+  }
+ },
+ "latency_s": 2.63,
+ "timestamp": "2026-12-05T12:53:12+0100"
+}

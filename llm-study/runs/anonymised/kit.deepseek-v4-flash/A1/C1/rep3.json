@@ -1,0 +1,30 @@
+{
+ "model": "kit.deepseek-v4-flash",
+ "model_reported": "kit.deepseek-v4-flash",
+ "case": "A1",
+ "condition": "C1",
+ "rep": 3,
+ "request": {
+  "model": "kit.deepseek-v4-flash",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 3,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "7d6f1e46004340ea4629aa7e94e228945db23af677602c3a02c4f2e35fff93dc",
+ "answer": "{\n  \"findings\": [\n    {\n      \"elements\": [\"E13\", \"E11\"],\n      \"kind\": \"contradictory-intent\",\n      \"involves_cpr\": false,\n      \"explanation\": \"The merged activity has both a decision on brake light status and a decision on the safety switch, but the control flow from E4 goes to E13 (brake light) after branch 1 and to E11 (safety switch) after branch 2; these two decisions are mutually exclusive paths that cannot both be taken, leading to contradictory behavior.\"\n    }\n  ]\n}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 126,
+  "prompt_tokens": 9462,
+  "total_tokens": 9588,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  }
+ },
+ "latency_s": 2.66,
+ "timestamp": "2026-12-05T12:51:47+0100"
+}

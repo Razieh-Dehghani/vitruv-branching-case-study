@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B3",
+ "condition": "C0",
+ "rep": 5,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 5,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "1b9857481e43ab9efede5fcc1dad91a2be3caa6bdce2cfb27bbc11752ca20c8c",
+ "answer": "{\"findings\": [{\"elements\": [\"E63\", \"E68\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": false, \"explanation\": \"The SysML model defines a single 'PressureSensors' block (E63) composed of functional and validation sensors, while the CAD model duplicates this structure with separate 'PressureSensors' (E265), 'FunctionalSensor' (E266), and 'ValidationSensor' (E267) namespaces.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 113,
+  "prompt_tokens": 11154,
+  "total_tokens": 11267,
+  "prompt_tokens_details": {
+   "cached_tokens": 11152
+  }
+ },
+ "latency_s": 1.39,
+ "timestamp": "2026-12-05T12:47:51+0100"
+}

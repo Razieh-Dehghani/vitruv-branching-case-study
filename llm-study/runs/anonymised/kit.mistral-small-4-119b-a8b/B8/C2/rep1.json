@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B8",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "01733e59cb2ab7685c96205b5eb196d2b350a2c1d2e6976983ef57f51677c4a7",
+ "answer": "{\"findings\": [{\"elements\": [\"E42\", \"E43\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"E42 'CaliperBlock' was deleted by branch 1 but branch 2 created E43 with the same name and purpose, resulting in two distinct elements representing the same real-world component.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 85,
+  "prompt_tokens": 11354,
+  "total_tokens": 11439,
+  "prompt_tokens_details": {
+   "cached_tokens": 1088
+  }
+ },
+ "latency_s": 2.25,
+ "timestamp": "2026-12-05T12:51:23+0100"
+}

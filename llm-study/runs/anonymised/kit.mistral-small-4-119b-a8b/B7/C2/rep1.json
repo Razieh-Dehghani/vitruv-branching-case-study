@@ -1,0 +1,30 @@
+{
+ "model": "kit.mistral-small-4-119b-a8b",
+ "model_reported": "kit.mistral-small-4-119b-a8b",
+ "case": "B7",
+ "condition": "C2",
+ "rep": 1,
+ "request": {
+  "model": "kit.mistral-small-4-119b-a8b",
+  "temperature": 0.7,
+  "max_tokens": 4096,
+  "seed": 1,
+  "response_format": {
+   "type": "json_object"
+  }
+ },
+ "json_mode": true,
+ "prompt_sha256": "cfcd481fde3d7cee5dd641404b0e42ba21120bf8c40014c2d3add692c18c3dc4",
+ "answer": "{\"findings\": [{\"elements\": [\"E40\", \"E54\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E40 (Block 'CaliperBlock') and E54 (Block 'FrontCaliper') appear to represent the same real-world component in the merged SysML model.\"}, {\"elements\": [\"E40\", \"E56\"], \"kind\": \"duplicate-concept\", \"involves_cpr\": true, \"explanation\": \"Both E40 (Block 'CaliperBlock') and E56 (Block 'RearCaliper') appear to represent the same real-world component in the merged SysML model.\"}]}",
+ "finish_reason": "stop",
+ "usage": {
+  "completion_tokens": 158,
+  "prompt_tokens": 12258,
+  "total_tokens": 12416,
+  "prompt_tokens_details": {
+   "cached_tokens": 12256
+  }
+ },
+ "latency_s": 1.89,
+ "timestamp": "2026-12-05T12:50:45+0100"
+}
